@@ -1,0 +1,85 @@
+"use client"
+
+import { useState } from "react"
+import { Button } from "@/components/ui/button"
+import { Menu, X } from "lucide-react"
+import Link from "next/link"
+
+export function Header() {
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
+
+  const scrollToBooking = () => {
+    const bookingSection = document.getElementById("booking")
+    bookingSection?.scrollIntoView({ behavior: "smooth" })
+    setMobileMenuOpen(false)
+  }
+
+  return (
+    <header className="fixed top-0 left-0 right-0 z-50 bg-background/95 backdrop-blur-sm border-b border-border">
+      <div className="container mx-auto px-4 py-4">
+        <div className="flex items-center justify-between">
+          {/* Logo */}
+          <Link href="/" className="flex items-center gap-2">
+            <div className="text-2xl font-serif font-bold text-primary">Rancho AFG</div>
+          </Link>
+
+          {/* Desktop Navigation */}
+          <nav className="hidden md:flex items-center gap-8">
+            <Link href="/#aulas" className="text-foreground hover:text-primary transition-colors">
+              Nossas Aulas
+            </Link>
+            <Link href="/o-rancho" className="text-foreground hover:text-primary transition-colors">
+              O Rancho
+            </Link>
+            <Link href="/#contato" className="text-foreground hover:text-primary transition-colors">
+              Contato
+            </Link>
+          </nav>
+
+          {/* CTA Button */}
+          <Button
+            onClick={scrollToBooking}
+            className="hidden md:flex bg-accent hover:bg-accent/90 text-accent-foreground"
+          >
+            Agendar Agora
+          </Button>
+
+          {/* Mobile Menu Button */}
+          <button className="md:hidden p-2" onClick={() => setMobileMenuOpen(!mobileMenuOpen)} aria-label="Toggle menu">
+            {mobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
+          </button>
+        </div>
+
+        {/* Mobile Menu */}
+        {mobileMenuOpen && (
+          <nav className="md:hidden mt-4 pb-4 flex flex-col gap-4">
+            <Link
+              href="/#aulas"
+              className="text-foreground hover:text-primary transition-colors py-2"
+              onClick={() => setMobileMenuOpen(false)}
+            >
+              Nossas Aulas
+            </Link>
+            <Link
+              href="/o-rancho"
+              className="text-foreground hover:text-primary transition-colors py-2"
+              onClick={() => setMobileMenuOpen(false)}
+            >
+              O Rancho
+            </Link>
+            <Link
+              href="/#contato"
+              className="text-foreground hover:text-primary transition-colors py-2"
+              onClick={() => setMobileMenuOpen(false)}
+            >
+              Contato
+            </Link>
+            <Button onClick={scrollToBooking} className="bg-accent hover:bg-accent/90 text-accent-foreground w-full">
+              Agendar Agora
+            </Button>
+          </nav>
+        )}
+      </div>
+    </header>
+  )
+}
