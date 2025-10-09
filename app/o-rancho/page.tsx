@@ -178,6 +178,13 @@ export default function ORanchoPage() {
                 </div>
               </div>
             </div>
+            <iframe
+              src="https://www.google.com/maps/embed?pb=!3m2!1spt-BR!2sbr!4v1759975687023!5m2!1spt-BR!2sbr!6m8!1m7!1sXEquBd72IOdp-hSZddvBoA!2m2!1d-22.86731852349392!2d-42.43587695450291!3f304.53638197151696!4f-2.769659376476227!5f0.7820865974627469"
+              className="w-[600px] h-[450px] border-0 rounded-2xl shadow-md"
+              allowFullScreen
+              loading="lazy"
+              referrerPolicy="no-referrer-when-downgrade"
+            ></iframe>
           </div>
         </div>
       </section>

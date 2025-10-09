@@ -66,7 +66,7 @@ export async function POST(request: Request) {
 
     // 5. Encontrar ou criar o usuário que está a agendar
     const user = await prisma.user.upsert({
-      where: { email },
+      where: { email: email },
       update: { name, phone },
       create: { email, name, phone },
     });

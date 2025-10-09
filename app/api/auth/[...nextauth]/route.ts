@@ -1,0 +1,56 @@
+// app/api/auth/[...nextauth]/route.ts
+
+import NextAuth, { type AuthOptions } from "next-auth"; // 1. Importar o tipo AuthOptions
+import { PrismaAdapter } from "@auth/prisma-adapter";
+import prisma from "@/lib/prisma";
+import type { Adapter } from "next-auth/adapters";
+import CredentialsProvider from "next-auth/providers/credentials";
+
+// 2. Adicionar a anotação de tipo ao nosso objeto de configuração
+export const authOptions: AuthOptions = {
+  adapter: PrismaAdapter(prisma) as Adapter,
+  providers: [
+    CredentialsProvider({
+      name: "Credentials",
+      credentials: {
+        email: { label: "Email", type: "email" },
+        password: { label: "Password", type: "password" },
+      },
+      async authorize(credentials) {
+        if (
+          credentials?.email === "instrutor@ranchoafg.com" &&
+          credentials?.password === "admin123"
+        ) {
+          const user = await prisma.user.findUnique({
+            where: { email: "instrutor@ranchoafg.com" },
+          });
+          if (user && user.role === "ADMIN") {
+            return user;
+          }
+        }
+        return null;
+      },
+    }),
+  ],
+  session: {
+    strategy: "jwt", // Agora o TypeScript entende que isto é uma SessionStrategy
+  },
+  callbacks: {
+    async jwt({ token, user }) {
+      if (user) {
+        token.role = user.role;
+      }
+      return token;
+    },
+    async session({ session, token }) {
+      if (session.user) {
+        session.user.role = token.role;
+      }
+      return session;
+    },
+  },
+};
+
+const handler = NextAuth(authOptions);
+
+export { handler as GET, handler as POST };
