@@ -1,0 +1,51 @@
+// ./prisma/schema.prisma
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String    @id @default(cuid())
+  name      String
+  email     String    @unique
+  phone     String?
+  role      String    @default("CLIENT") // CLIENT ou ADMIN
+  bookings  Booking[]
+  availabilities Availability[] // <- ADICIONADO AQUI
+}
+
+model Lesson {
+  id          String    @id @default(cuid())
+  title       String
+  description String
+  price       Float
+  duration    Int       // Duração em minutos
+  image       String
+  bookings    Booking[]
+}
+
+model Booking {
+  id        String   @id @default(cuid())
+  startTime DateTime
+  endTime   DateTime
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+  lessonId  String
+  lesson    Lesson   @relation(fields: [lessonId], references: [id])
+}
+
+model Availability {
+  id        String @id @default(cuid())
+  dayOfWeek Int // 0=Domingo, 1=Segunda, etc.
+  startTime String // Formato "HH:mm"
+  endTime   String // Formato "HH:mm"
+
+  // BLOCO DE CÓDIGO ADICIONADO ABAIXO
+  userId    String
+  user      User   @relation(fields: [userId], references: [id])
+}

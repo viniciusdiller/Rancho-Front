@@ -1,46 +1,86 @@
-"use client"
+"use client";
 
-import type React from "react"
-
-import { useState } from "react"
-import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
-import { Checkbox } from "@/components/ui/checkbox"
+import type React from "react";
+import { useState } from "react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Checkbox } from "@/components/ui/checkbox";
 import {
   AlertDialog,
   AlertDialogContent,
   AlertDialogDescription,
   AlertDialogHeader,
   AlertDialogTitle,
-} from "@/components/ui/alert-dialog"
-import type { Lesson } from "@/components/booking-section"
-import { format } from "date-fns"
-import { ptBR } from "date-fns/locale"
+} from "@/components/ui/alert-dialog";
+import type { Lesson } from "@/components/booking-section";
+import { format } from "date-fns";
+import { ptBR } from "date-fns/locale";
 
 interface ConfirmationFormProps {
-  lesson: Lesson | null
-  date: Date | undefined
-  time: string
+  lesson: Lesson | null;
+  date: Date | undefined;
+  time: string;
 }
 
-export function ConfirmationForm({ lesson, date, time }: ConfirmationFormProps) {
-  const [showSuccess, setShowSuccess] = useState(false)
+export function ConfirmationForm({
+  lesson,
+  date,
+  time,
+}: ConfirmationFormProps) {
+  const [showSuccess, setShowSuccess] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const [formData, setFormData] = useState({
     name: "",
     email: "",
     phone: "",
     terms: false,
-  })
+  });
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault()
-    setShowSuccess(true)
-  }
+  // Tornamos a função 'async' para poder usar 'await'
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setIsLoading(true);
+    setError(null);
+
+    try {
+      const response = await fetch("/api/bookings", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          name: formData.name,
+          email: formData.email,
+          phone: formData.phone,
+          lessonId: lesson?.id,
+          date: date?.toISOString(),
+          time: time,
+        }),
+      });
+
+      if (!response.ok) {
+        const errorData = await response.json();
+        throw new Error(errorData.error || "Falha ao confirmar o agendamento.");
+      }
+
+      // Se tudo correu bem, mostramos o pop-up de sucesso
+      setShowSuccess(true);
+    } catch (err) {
+      setError(
+        err instanceof Error ? err.message : "Ocorreu um erro desconhecido."
+      );
+    } finally {
+      setIsLoading(false);
+    }
+  };
 
   return (
     <div>
-      <h3 className="text-2xl font-serif font-bold text-center mb-6">Passo 4: Confirme seus Dados</h3>
+      <h3 className="text-2xl font-serif font-bold text-center mb-6">
+        Passo 4: Confirme seus Dados
+      </h3>
 
       {/* Booking Summary */}
       <div className="bg-muted/50 p-6 rounded-lg mb-8">
@@ -51,17 +91,22 @@ export function ConfirmationForm({ lesson, date, time }: ConfirmationFormProps) 
           </p>
           <p>
             <span className="font-medium">Data:</span>{" "}
-            {date ? format(date, "dd 'de' MMMM 'de' yyyy", { locale: ptBR }) : ""}
+            {date
+              ? format(date, "dd 'de' MMMM 'de' yyyy", { locale: ptBR })
+              : ""}
           </p>
           <p>
             <span className="font-medium">Horário:</span> {time}
           </p>
-          <p className="text-xl font-bold text-accent mt-4">Total: R$ {lesson?.price.toFixed(2)}</p>
+          <p className="text-xl font-bold text-accent mt-4">
+            Total: R$ {lesson?.price.toFixed(2)}
+          </p>
         </div>
       </div>
 
       {/* Form */}
       <form onSubmit={handleSubmit} className="space-y-6">
+        {/* ... (os inputs do formulário continuam iguais) ... */}
         <div className="space-y-2">
           <Label htmlFor="name">Nome Completo</Label>
           <Input
@@ -71,7 +116,6 @@ export function ConfirmationForm({ lesson, date, time }: ConfirmationFormProps) 
             onChange={(e) => setFormData({ ...formData, name: e.target.value })}
           />
         </div>
-
         <div className="space-y-2">
           <Label htmlFor="email">E-mail</Label>
           <Input
@@ -79,10 +123,11 @@ export function ConfirmationForm({ lesson, date, time }: ConfirmationFormProps) 
             type="email"
             required
             value={formData.email}
-            onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+            onChange={(e) =>
+              setFormData({ ...formData, email: e.target.value })
+            }
           />
         </div>
-
         <div className="space-y-2">
           <Label htmlFor="phone">Telefone (WhatsApp)</Label>
           <Input
@@ -90,24 +135,40 @@ export function ConfirmationForm({ lesson, date, time }: ConfirmationFormProps) 
             type="tel"
             required
             value={formData.phone}
-            onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
+            onChange={(e) =>
+              setFormData({ ...formData, phone: e.target.value })
+            }
           />
         </div>
-
         <div className="flex items-start gap-2">
           <Checkbox
             id="terms"
             required
             checked={formData.terms}
-            onCheckedChange={(checked) => setFormData({ ...formData, terms: checked as boolean })}
+            onCheckedChange={(checked) =>
+              setFormData({ ...formData, terms: checked as boolean })
+            }
           />
-          <Label htmlFor="terms" className="text-sm leading-relaxed cursor-pointer">
+          <Label
+            htmlFor="terms"
+            className="text-sm leading-relaxed cursor-pointer"
+          >
             Li e aceito os termos de serviço e a política de cancelamento
           </Label>
         </div>
 
-        <Button type="submit" size="lg" className="w-full bg-accent hover:bg-accent/90 text-accent-foreground text-lg">
-          Confirmar Agendamento
+        {/* Mostra mensagem de erro, se houver */}
+        {error && (
+          <p className="text-sm text-center text-destructive">{error}</p>
+        )}
+
+        <Button
+          type="submit"
+          size="lg"
+          className="w-full bg-accent hover:bg-accent/90 text-accent-foreground text-lg"
+          disabled={isLoading}
+        >
+          {isLoading ? "A agendar..." : "Confirmar Agendamento"}
         </Button>
       </form>
 
@@ -119,14 +180,18 @@ export function ConfirmationForm({ lesson, date, time }: ConfirmationFormProps) 
               Agendamento realizado com sucesso!
             </AlertDialogTitle>
             <AlertDialogDescription className="text-base">
-              Enviamos um e-mail com os detalhes para você. Nos vemos no Rancho AFG!
+              Enviamos um e-mail com os detalhes para você. Nos vemos no Rancho
+              AFG!
             </AlertDialogDescription>
           </AlertDialogHeader>
-          <Button onClick={() => setShowSuccess(false)} className="bg-accent hover:bg-accent/90">
+          <Button
+            onClick={() => setShowSuccess(false)}
+            className="bg-accent hover:bg-accent/90"
+          >
             Fechar
           </Button>
         </AlertDialogContent>
       </AlertDialog>
     </div>
-  )
+  );
 }

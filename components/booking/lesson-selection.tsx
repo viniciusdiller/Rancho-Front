@@ -1,40 +1,72 @@
-"use client"
+// components/booking/lesson-selection.tsx
 
-import { Card, CardContent } from "@/components/ui/card"
-import type { Lesson } from "@/components/booking-section"
+"use client";
 
-const lessons: Lesson[] = [
-  {
-    id: "1",
-    title: "Aula para Iniciantes",
-    description: "60 minutos de aula focada nos fundamentos da montaria. Perfeito para quem está começando.",
-    price: 150,
-    image: "/beginner-horse-riding-lesson.jpg",
-  },
-  {
-    id: "2",
-    title: "Aula de Aperfeiçoamento",
-    description: "90 minutos de técnicas avançadas para cavaleiros experientes. Melhore sua postura e controle.",
-    price: 220,
-    image: "/advanced-horse-riding-lesson.jpg",
-  },
-  {
-    id: "3",
-    title: "Passeio Guiado",
-    description: "120 minutos de passeio pela natureza com guia experiente. Uma experiência inesquecível.",
-    price: 280,
-    image: "/guided-horse-trail-ride-in-nature.jpg",
-  },
-]
+import { useState, useEffect } from "react";
+import { Card, CardContent } from "@/components/ui/card";
+import { Skeleton } from "@/components/ui/skeleton"; // Importamos o componente de Skeleton
+import type { Lesson } from "@/components/booking-section";
 
 interface LessonSelectionProps {
-  onSelect: (lesson: Lesson) => void
+  onSelect: (lesson: Lesson) => void;
 }
 
 export function LessonSelection({ onSelect }: LessonSelectionProps) {
+  // Estados para guardar as aulas, o estado de carregamento e possíveis erros
+  const [lessons, setLessons] = useState<Lesson[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  // useEffect é um hook do React que executa código quando o componente é montado
+  useEffect(() => {
+    // Definimos uma função async para poder usar 'await'
+    const fetchLessons = async () => {
+      try {
+        // Fazemos a chamada à nossa API
+        const response = await fetch("/api/lessons");
+        if (!response.ok) {
+          throw new Error("Falha ao buscar as aulas.");
+        }
+        const data = await response.json();
+        setLessons(data); // Guardamos os dados recebidos no nosso estado
+      } catch (err) {
+        setError(
+          err instanceof Error ? err.message : "Ocorreu um erro desconhecido."
+        );
+      } finally {
+        setIsLoading(false); // Marcamos que o carregamento terminou
+      }
+    };
+
+    fetchLessons(); // Executamos a função
+  }, []); // O array vazio [] significa que este efeito só executa uma vez, quando o componente é montado
+
+  // Se estiver a carregar, mostramos "skeletons" para uma melhor experiência do utilizador
+  if (isLoading) {
+    return (
+      <div>
+        <h3 className="text-2xl font-serif font-bold text-center mb-6">
+          Passo 1: Escolha sua Aula
+        </h3>
+        <div className="grid md:grid-cols-3 gap-6">
+          <Skeleton className="h-72 w-full" />
+          <Skeleton className="h-72 w-full" />
+          <Skeleton className="h-72 w-full" />
+        </div>
+      </div>
+    );
+  }
+
+  // Se houver um erro, mostramos uma mensagem
+  if (error) {
+    return <div className="text-center text-destructive">Erro: {error}</div>;
+  }
+
   return (
     <div>
-      <h3 className="text-2xl font-serif font-bold text-center mb-6">Passo 1: Escolha sua Aula</h3>
+      <h3 className="text-2xl font-serif font-bold text-center mb-6">
+        Passo 1: Escolha sua Aula
+      </h3>
       <div className="grid md:grid-cols-3 gap-6">
         {lessons.map((lesson) => (
           <Card
@@ -48,13 +80,19 @@ export function LessonSelection({ onSelect }: LessonSelectionProps) {
               className="w-full h-48 object-cover rounded-t-lg"
             />
             <CardContent className="p-4">
-              <h4 className="text-xl font-serif font-bold mb-2">{lesson.title}</h4>
-              <p className="text-sm text-muted-foreground mb-4">{lesson.description}</p>
-              <p className="text-2xl font-bold text-accent">R$ {lesson.price.toFixed(2)}</p>
+              <h4 className="text-xl font-serif font-bold mb-2">
+                {lesson.title}
+              </h4>
+              <p className="text-sm text-muted-foreground mb-4">
+                {lesson.description}
+              </p>
+              <p className="text-2xl font-bold text-accent">
+                R$ {lesson.price.toFixed(2)}
+              </p>
             </CardContent>
           </Card>
         ))}
       </div>
     </div>
-  )
+  );
 }

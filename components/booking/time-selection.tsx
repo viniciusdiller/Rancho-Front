@@ -1,39 +1,100 @@
-"use client"
+// components/booking/time-selection.tsx
 
-import { Badge } from "@/components/ui/badge"
+"use client";
+
+import { useState, useEffect } from "react";
+import { Badge } from "@/components/ui/badge";
+import { Skeleton } from "@/components/ui/skeleton";
+import type { Lesson } from "@/components/booking-section";
 
 interface TimeSelectionProps {
-  selectedDate: Date | undefined
-  onSelect: (time: string) => void
+  selectedDate: Date | undefined;
+  lesson: Lesson;
+  onSelect: (time: string) => void;
 }
 
-const availableTimes = ["09:00", "10:30", "14:00", "15:30", "17:00"]
-const bookedTimes = ["10:30", "15:30"] // Example booked times
+export function TimeSelection({
+  selectedDate,
+  lesson,
+  onSelect,
+}: TimeSelectionProps) {
+  const [availableTimes, setAvailableTimes] = useState<string[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
-export function TimeSelection({ selectedDate, onSelect }: TimeSelectionProps) {
+  useEffect(() => {
+    // Só executa se uma data e uma aula tiverem sido selecionadas
+    if (selectedDate && lesson) {
+      const fetchAvailability = async () => {
+        setIsLoading(true);
+        setError(null);
+        try {
+          // Construímos a URL com os parâmetros necessários
+          const response = await fetch(
+            `/api/availability?date=${selectedDate.toISOString()}&lessonId=${
+              lesson.id
+            }`
+          );
+          if (!response.ok) {
+            throw new Error("Não foi possível carregar os horários.");
+          }
+          const data = await response.json();
+          setAvailableTimes(data);
+        } catch (err) {
+          setError(err instanceof Error ? err.message : "Ocorreu um erro.");
+        } finally {
+          setIsLoading(false);
+        }
+      };
+
+      fetchAvailability();
+    }
+  }, [selectedDate, lesson]); // O efeito é re-executado se a data ou a aula mudarem
+
+  if (isLoading) {
+    return (
+      <div>
+        <h3 className="text-2xl font-serif font-bold text-center mb-6">
+          Passo 3: Escolha o Horário Disponível
+        </h3>
+        <div className="flex flex-wrap justify-center gap-4">
+          <Skeleton className="h-12 w-24 rounded-full" />
+          <Skeleton className="h-12 w-24 rounded-full" />
+          <Skeleton className="h-12 w-24 rounded-full" />
+          <Skeleton className="h-12 w-24 rounded-full" />
+        </div>
+      </div>
+    );
+  }
+
+  if (error) {
+    return <div className="text-center text-destructive">Erro: {error}</div>;
+  }
+
   return (
     <div>
-      <h3 className="text-2xl font-serif font-bold text-center mb-6">Passo 3: Escolha o Horário Disponível</h3>
+      <h3 className="text-2xl font-serif font-bold text-center mb-6">
+        Passo 3: Escolha o Horário Disponível
+      </h3>
       <div className="flex flex-wrap justify-center gap-4">
-        {availableTimes.map((time) => {
-          const isBooked = bookedTimes.includes(time)
-          return (
+        {availableTimes.length > 0 ? (
+          availableTimes.map((time) => (
             <Badge
               key={time}
-              variant={isBooked ? "outline" : "default"}
-              className={`text-lg px-6 py-3 cursor-pointer transition-all ${
-                isBooked
-                  ? "opacity-50 cursor-not-allowed"
-                  : "hover:bg-accent hover:text-accent-foreground bg-primary text-primary-foreground"
-              }`}
-              onClick={() => !isBooked && onSelect(time)}
+              variant="default"
+              className="text-lg px-6 py-3 cursor-pointer transition-all hover:bg-accent hover:text-accent-foreground bg-primary text-primary-foreground"
+              onClick={() => onSelect(time)}
             >
               {time}
             </Badge>
-          )
-        })}
+          ))
+        ) : (
+          <p className="text-center text-muted-foreground">
+            Não há horários disponíveis para este dia. Por favor, selecione
+            outra data.
+          </p>
+        )}
       </div>
-      <p className="text-center text-sm text-muted-foreground mt-6">Horários em cinza já estão reservados</p>
     </div>
-  )
+  );
 }
