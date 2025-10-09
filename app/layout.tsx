@@ -2,6 +2,7 @@ import type React from "react";
 import { Playfair_Display, Lato } from "next/font/google";
 import "./globals.css";
 import AuthProvider from "@/components/auth-provider";
+import { Metadata } from "next";
 
 const playfair = Playfair_Display({
   subsets: ["latin"],
@@ -16,11 +17,14 @@ const lato = Lato({
   display: "swap",
 });
 
-export const metadata = {
+export const metadata: Metadata = {
   title: "Rancho AFG - Aulas de Equitação",
   description:
     "Agende sua experiência no Rancho AFG e descubra a paixão por cavalgar",
   generator: "v0.app",
+  icons: {
+    icon: "/favicon.ico",
+  },
 };
 
 export default function RootLayout({

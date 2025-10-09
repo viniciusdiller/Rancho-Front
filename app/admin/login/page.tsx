@@ -18,8 +18,8 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 
 export default function LoginPage() {
-  const [email, setEmail] = useState("instrutor@ranchoafg.com"); // Pré-preenchido para facilitar o teste
-  const [password, setPassword] = useState("admin123"); // Pré-preenchido para facilitar o teste
+  const [email, setEmail] = useState(""); // Pré-preenchido para facilitar o teste
+  const [password, setPassword] = useState(""); // Pré-preenchido para facilitar o teste
   const [error, setError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const router = useRouter();
@@ -67,7 +67,7 @@ export default function LoginPage() {
               <Input
                 id="email"
                 type="email"
-                placeholder="instrutor@ranchoafg.com"
+                placeholder="Digite seu email de admin"
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
@@ -88,7 +88,7 @@ export default function LoginPage() {
             {error && (
               <p className="text-sm text-center text-destructive">{error}</p>
             )}
-            <Button type="submit" className="w-full" disabled={isLoading}>
+            <Button type="submit" className="w-full mt-5" disabled={isLoading}>
               {isLoading ? "A entrar..." : "Entrar"}
             </Button>
           </CardFooter>

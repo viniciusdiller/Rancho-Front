@@ -60,6 +60,18 @@ function AddBookingForm({ onBookingAdded }: { onBookingAdded: () => void }) {
   const [error, setError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
 
+  // 1. DEFINIMOS OS HORÁRIOS PRÉ-SETADOS
+  const timeSlots = [
+    "07:00",
+    "08:00",
+    "09:00",
+    "10:00",
+    "14:00",
+    "15:00",
+    "16:00",
+    "17:00",
+  ];
+
   useEffect(() => {
     const fetchLessons = async () => {
       const response = await fetch("/api/lessons");
@@ -74,9 +86,7 @@ function AddBookingForm({ onBookingAdded }: { onBookingAdded: () => void }) {
     setIsLoading(true);
     setError(null);
     try {
-      // ESTA É A LINHA CORRIGIDA
       const response = await fetch("/api/admin/bookings", {
-        // <--- VERIFIQUE ESTA LINHA
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -88,11 +98,8 @@ function AddBookingForm({ onBookingAdded }: { onBookingAdded: () => void }) {
         const errorData = await response.json();
         throw new Error(errorData.error || "Falha ao criar agendamento.");
       }
-      onBookingAdded(); // Chama a função para fechar o modal e atualizar a lista
+      onBookingAdded();
     } catch (err) {
-      // O erro "Unexpected token '<'" acontecia porque a linha acima estava errada
-      // e o fetch falhava, retornando HTML em vez de JSON.
-      // Agora, o erro será mais específico se a API retornar um problema.
       setError(err instanceof Error ? err.message : "Ocorreu um erro.");
     } finally {
       setIsLoading(false);
@@ -101,7 +108,6 @@ function AddBookingForm({ onBookingAdded }: { onBookingAdded: () => void }) {
 
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
-      {/* O resto do formulário continua igual */}
       <div className="space-y-2">
         <Label>Data</Label>
         <Calendar
@@ -111,15 +117,28 @@ function AddBookingForm({ onBookingAdded }: { onBookingAdded: () => void }) {
           className="rounded-md border"
         />
       </div>
+
+      {/* 2. AQUI ESTÁ A MUDANÇA: DE INPUT PARA SELECT */}
       <div className="space-y-2">
-        <Label htmlFor="time">Horário (HH:mm)</Label>
-        <Input
-          id="time"
-          value={formData.time}
-          onChange={(e) => setFormData({ ...formData, time: e.target.value })}
+        <Label htmlFor="time">Horário</Label>
+        <Select
+          onValueChange={(value) => setFormData({ ...formData, time: value })}
+          defaultValue={formData.time}
           required
-        />
+        >
+          <SelectTrigger id="time">
+            <SelectValue placeholder="Selecione um horário" />
+          </SelectTrigger>
+          <SelectContent className="bg-white">
+            {timeSlots.map((slot) => (
+              <SelectItem key={slot} value={slot}>
+                {slot}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
       </div>
+
       <div className="space-y-2">
         <Label htmlFor="lessonId">Aula</Label>
         <Select
@@ -131,7 +150,7 @@ function AddBookingForm({ onBookingAdded }: { onBookingAdded: () => void }) {
           <SelectTrigger>
             <SelectValue placeholder="Selecione uma aula" />
           </SelectTrigger>
-          <SelectContent>
+          <SelectContent className="bg-white">
             {lessons.map((lesson) => (
               <SelectItem key={lesson.id} value={lesson.id}>
                 {lesson.title}

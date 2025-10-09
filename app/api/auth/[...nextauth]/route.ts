@@ -18,16 +18,18 @@ export const authOptions: AuthOptions = {
       },
       async authorize(credentials) {
         if (
-          credentials?.email === "instrutor@ranchoafg.com" &&
-          credentials?.password === "admin123"
+          credentials?.email === process.env.ADMIN_EMAIL &&
+          credentials?.password === process.env.ADMIN_PASSWORD
         ) {
           const user = await prisma.user.findUnique({
-            where: { email: "instrutor@ranchoafg.com" },
+            where: { email: process.env.ADMIN_EMAIL },
           });
+
           if (user && user.role === "ADMIN") {
             return user;
           }
         }
+
         return null;
       },
     }),

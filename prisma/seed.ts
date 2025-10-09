@@ -13,7 +13,7 @@ async function main() {
   const instructor = await prisma.user.create({
     data: {
       email: "instrutor@ranchoafg.com",
-      name: "Carlos Silva",
+      name: "Administrador",
       role: "ADMIN",
     },
   });
@@ -24,27 +24,27 @@ async function main() {
   await prisma.lesson.createMany({
     data: [
       {
-        title: "Aula para Iniciantes",
+        title: "Aula Avulsa",
         description:
-          "60 minutos de aula focada nos fundamentos da montaria. Perfeito para quem está começando.",
-        price: 150,
-        duration: 60,
-        image: "/beginner-horse-riding-lesson.jpg",
+          "1 aula, sem compromisso mensal. Ideal para quem quer experimentar ou tem agenda irregular.",
+        price: 100.0,
+        duration: 60, // Assumindo que cada aula dura 60 minutos
+        image: "/beginner-horse-riding-lesson.jpg", // Podemos manter as imagens ou atualizá-las depois
       },
       {
-        title: "Aula de Aperfeiçoamento",
+        title: "Pacote Mensal (1x semana)",
         description:
-          "90 minutos de técnicas avançadas para cavaleiros experientes. Melhore sua postura e controle.",
-        price: 220,
-        duration: 90,
+          "4 aulas por mês (1 aula por semana). Para manter a constância com o melhor custo-benefício.",
+        price: 300.0,
+        duration: 60, // Assumindo que cada aula dura 60 minutos
         image: "/advanced-horse-riding-lesson.jpg",
       },
       {
-        title: "Passeio Guiado",
+        title: "Pacote Mensal (2x semana)",
         description:
-          "120 minutos de passeio pela natureza com guia experiente. Uma experiência inesquecível.",
-        price: 280,
-        duration: 120,
+          "8 aulas por mês (2 aulas por semana). Para uma evolução mais rápida e maior conexão com os cavalos.",
+        price: 600.0,
+        duration: 60, // Assumindo que cada aula dura 60 minutos
         image: "/guided-horse-trail-ride-in-nature.jpg",
       },
     ],
@@ -55,41 +55,72 @@ async function main() {
   // 3. Criar a disponibilidade PARA ESSE INSTRUTOR
   await prisma.availability.createMany({
     data: [
-      // Terça a Sexta, das 08:00 às 12:00
+      // --- Segunda a Sexta ---
+      // Bloco da Manhã: 07:00 - 11:00 (para aulas de 1h)
+      {
+        dayOfWeek: 1,
+        startTime: "07:00",
+        endTime: "11:00",
+        userId: instructor.id,
+      }, // Segunda
       {
         dayOfWeek: 2,
-        startTime: "08:00",
-        endTime: "12:00",
+        startTime: "07:00",
+        endTime: "11:00",
         userId: instructor.id,
-      },
+      }, // Terça
       {
         dayOfWeek: 3,
-        startTime: "08:00",
-        endTime: "12:00",
+        startTime: "07:00",
+        endTime: "11:00",
         userId: instructor.id,
-      },
+      }, // Quarta
       {
         dayOfWeek: 4,
-        startTime: "08:00",
-        endTime: "12:00",
+        startTime: "07:00",
+        endTime: "11:00",
         userId: instructor.id,
-      },
+      }, // Quinta
       {
         dayOfWeek: 5,
-        startTime: "08:00",
-        endTime: "12:00",
+        startTime: "07:00",
+        endTime: "11:00",
         userId: instructor.id,
-      },
-      // Sábado, das 09:00 às 15:00
+      }, // Sexta
+
+      // Bloco da Tarde: 14:00 - 18:00 (para aulas de 1h)
       {
-        dayOfWeek: 6,
-        startTime: "09:00",
-        endTime: "15:00",
+        dayOfWeek: 1,
+        startTime: "14:00",
+        endTime: "18:00",
         userId: instructor.id,
-      },
+      }, // Segunda
+      {
+        dayOfWeek: 2,
+        startTime: "14:00",
+        endTime: "18:00",
+        userId: instructor.id,
+      }, // Terça
+      {
+        dayOfWeek: 3,
+        startTime: "14:00",
+        endTime: "18:00",
+        userId: instructor.id,
+      }, // Quarta
+      {
+        dayOfWeek: 4,
+        startTime: "14:00",
+        endTime: "18:00",
+        userId: instructor.id,
+      }, // Quinta
+      {
+        dayOfWeek: 5,
+        startTime: "14:00",
+        endTime: "18:00",
+        userId: instructor.id,
+      }, // Sexta
     ],
   });
-
   console.log(`Disponibilidade criada para o instrutor ${instructor.name}.`);
 }
 
