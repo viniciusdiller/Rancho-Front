@@ -12,13 +12,13 @@ export default function ORanchoPage() {
       {/* Hero Section */}
       <section className="relative h-[60vh] min-h-[500px] flex items-center justify-center">
         <div
-          className="absolute inset-0 bg-cover bg-center"
+          className="absolute inset-0 bg-cover bg-center lg:bg-[center_15%] bg-no-repeat"
           style={{
             backgroundImage:
-              "url(/beautiful-horse-with-rider-in-scenic-ranch-landsca.jpg?height=800&width=1600&query=beautiful+horse+ranch+landscape+with+stables)",
+              "url(/GuiGui-FonFonzao.jpg?height=800&width=1600&query=beautiful+horse+ranch+landscape+with+stables)",
           }}
         >
-          <div className="absolute inset-0 bg-gradient-to-b from-black/60 via-black/40 to-background" />
+          <div className="absolute inset-0 bg-gradient-to-b from-black/60 via-black/40 to-gray-100" />
         </div>
         <div className="relative z-10 container mx-auto px-4 text-center text-white">
           <h1 className="font-serif text-5xl md:text-7xl font-bold mb-6 text-balance">
@@ -206,7 +206,7 @@ export default function ORanchoPage() {
           <Link href="/">
             <Button
               size="lg"
-              className="bg-accent hover:bg-accent/90 text-accent-foreground text-lg px-8 py-6"
+              className="bg-accent hover:bg-accent/90 text-accent-foreground text-lg px-8 py-6 hover:cursor-pointer hover:scale-110 transition-all duration-300"
             >
               Agendar Aula Agora
             </Button>

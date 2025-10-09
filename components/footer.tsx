@@ -1,5 +1,12 @@
 import Link from "next/link";
-import { Facebook, Instagram, Phone, Mail, MapPin } from "lucide-react";
+import {
+  Facebook,
+  Instagram,
+  Phone,
+  Mail,
+  MapPin,
+  PhoneForwarded,
+} from "lucide-react";
 
 export function Footer() {
   return (
@@ -23,17 +30,26 @@ export function Footer() {
             <div className="space-y-3">
               <div className="flex items-start gap-2">
                 <MapPin className="w-5 h-5 mt-0.5 flex-shrink-0" />
-                {/* Removido o 'opacity-90' */}
-                <p className="text-sm">
+                <a
+                  href="https://www.google.com/maps?q=Bonsucesso,+Saquarema+-+RJ,+28990-000"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-sm hover:underline"
+                >
                   Bonsucesso, Saquarema - RJ, 28990-000
                   <br />
                   Saquarema - RJ
-                </p>
+                </a>
               </div>
               <div className="flex items-center gap-2">
-                <Phone className="w-5 h-5 flex-shrink-0" />
+                <PhoneForwarded className="w-5 h-5 flex-shrink-0" />
                 {/* Removido o 'opacity-90' */}
-                <p className="text-sm">(22) 99263-4938</p>
+                <a
+                  href="tel:+5522992634938"
+                  className="text-sm hover:underline"
+                >
+                  <p className="text-sm">(22) 99263-4938</p>
+                </a>
               </div>
               <div className="flex items-center gap-2">
                 <Mail className="w-5 h-5 flex-shrink-0" />
@@ -42,13 +58,20 @@ export function Footer() {
               </div>
 
               <div className="flex gap-4 pt-2">
-                <Link href="#" className="hover:text-accent transition-colors">
+                <Link
+                  href="https://www.instagram.com/ranchoafg/?hl=en"
+                  target="_blank"
+                  className="hover:text-accent transition-colors"
+                >
                   <Instagram className="w-6 h-6" />
                 </Link>
-                <Link href="#" className="hover:text-accent transition-colors">
-                  <Facebook className="w-6 h-6" />
-                </Link>
-                <Link href="#" className="hover:text-accent transition-colors">
+
+                <Link
+                  href="https://api.whatsapp.com/send?phone=5522992634938&text=Olá!%20Gostaria%20de%20saber%20mais%20informações%20sobre%20as%20aulas%20do%20rancho!"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="hover:text-accent transition-colors hover:cursor-pointer"
+                >
                   <Phone className="w-6 h-6" />
                 </Link>
               </div>
@@ -58,8 +81,6 @@ export function Footer() {
 
         <div className="border-t border-white/20 pt-6 text-center">
           {" "}
-          {/* Linha divisória mais subtil */}
-          {/* Removido o 'opacity-75' */}
           <p className="text-sm">
             © {new Date().getFullYear()} Rancho AFG. Todos os direitos
             reservados.

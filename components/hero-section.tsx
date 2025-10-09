@@ -1,18 +1,22 @@
-"use client"
+"use client";
 
-import { Button } from "@/components/ui/button"
+import { Button } from "@/components/ui/button";
 
 export function HeroSection() {
   const scrollToBooking = () => {
-    const bookingSection = document.getElementById("booking")
-    bookingSection?.scrollIntoView({ behavior: "smooth" })
-  }
+    const bookingSection = document.getElementById("booking");
+    bookingSection?.scrollIntoView({ behavior: "smooth" });
+  };
 
   return (
     <section className="relative h-screen flex items-center justify-center">
       {/* Background Image */}
       <div className="absolute inset-0 z-0">
-        <img src="/beautiful-horse-with-rider-in-scenic-ranch-landsca.jpg" alt="Rancho AFG" className="w-full h-full object-cover" />
+        <img
+          src="/Cavalo-Tornado.jpg"
+          alt="Rancho AFG"
+          className="w-full h-full object-cover"
+        />
         <div className="absolute inset-0 bg-black/40" />
       </div>
 
@@ -27,11 +31,11 @@ export function HeroSection() {
         <Button
           onClick={scrollToBooking}
           size="lg"
-          className="bg-accent hover:bg-accent/90 text-accent-foreground text-lg px-8 py-6"
+          className="bg-accent hover:bg-accent/90 text-accent-foreground text-lg px-8 py-6 hover:cursor-pointer hover:scale-110 transition-all duration-300"
         >
           Ver Aulas Disponíveis
         </Button>
       </div>
     </section>
-  )
+  );
 }

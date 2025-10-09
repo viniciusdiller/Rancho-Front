@@ -29,7 +29,7 @@ async function main() {
           "1 aula, sem compromisso mensal. Ideal para quem quer experimentar ou tem agenda irregular.",
         price: 100.0,
         duration: 60, // Assumindo que cada aula dura 60 minutos
-        image: "/beginner-horse-riding-lesson.jpg", // Podemos manter as imagens ou atualizá-las depois
+        image: "/Ana-Fralda.jpg", // Podemos manter as imagens ou atualizá-las depois
       },
       {
         title: "Pacote Mensal (1x semana)",
@@ -37,7 +37,7 @@ async function main() {
           "4 aulas por mês (1 aula por semana). Para manter a constância com o melhor custo-benefício.",
         price: 300.0,
         duration: 60, // Assumindo que cada aula dura 60 minutos
-        image: "/advanced-horse-riding-lesson.jpg",
+        image: "/GuiGui-Porrolho.jpg",
       },
       {
         title: "Pacote Mensal (2x semana)",
@@ -45,7 +45,7 @@ async function main() {
           "8 aulas por mês (2 aulas por semana). Para uma evolução mais rápida e maior conexão com os cavalos.",
         price: 600.0,
         duration: 60, // Assumindo que cada aula dura 60 minutos
-        image: "/guided-horse-trail-ride-in-nature.jpg",
+        image: "/Elenidorina.jpg",
       },
     ],
   });

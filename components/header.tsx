@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
-import { Menu, X } from "lucide-react";
+import { Menu, X, LogIn } from "lucide-react";
 import Link from "next/link";
 import Image from "next/image";
 
@@ -47,14 +47,23 @@ export function Header() {
               O Rancho
             </Link>
           </nav>
-
-          {/* CTA Button */}
-          <Button
-            onClick={scrollToBooking}
-            className="hidden md:flex bg-accent hover:bg-accent/90 text-accent-foreground"
-          >
-            Agendar Agora
-          </Button>
+          <div className="flex gap-3.5">
+            <Button
+              onClick={scrollToBooking}
+              className="hidden md:flex bg-accent hover:bg-accent/90 text-accent-foreground hover:cursor-pointer hover:scale-110 transition-all duration-300"
+            >
+              Agendar Agora
+            </Button>
+            <Button
+              asChild
+              className="hidden md:flex bg-accent hover:bg-accent/90 text-accent-foreground hover:cursor-pointer hover:scale-110 transition-all duration-300"
+            >
+              <Link href="/admin/login">
+                <LogIn />
+                Sou Professor
+              </Link>
+            </Button>
+          </div>
 
           {/* Mobile Menu Button */}
           <button
@@ -84,11 +93,11 @@ export function Header() {
               O Rancho
             </Link>
             <Link
-              href="/#contato"
+              href="/admin/login"
               className="text-foreground hover:text-primary transition-colors py-2"
               onClick={() => setMobileMenuOpen(false)}
             >
-              Contato
+              Sou Professor
             </Link>
             <Button
               onClick={scrollToBooking}
