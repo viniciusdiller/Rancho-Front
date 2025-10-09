@@ -5,20 +5,16 @@ import prisma from "@/lib/prisma";
 import { z } from "zod";
 import { getDay, setHours, setMinutes, format, isAfter } from "date-fns";
 
-// Zod é uma biblioteca para validar os dados que chegam na API.
-// Aqui, garantimos que a API receba uma 'date' e um 'lessonId'.
 const schema = z.object({
   date: z.string().regex(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/),
   lessonId: z.string().cuid(),
 });
 
 export async function GET(request: Request) {
-  // Extraímos a URL e os parâmetros de busca
   const { searchParams } = new URL(request.url);
   const dateParam = searchParams.get("date");
   const lessonIdParam = searchParams.get("lessonId");
 
-  // Validamos os parâmetros com o Zod
   const validation = schema.safeParse({
     date: dateParam,
     lessonId: lessonIdParam,
@@ -35,55 +31,53 @@ export async function GET(request: Request) {
   const selectedDate = new Date(dateString);
 
   try {
-    // 1. Encontrar a duração da aula selecionada
     const lesson = await prisma.lesson.findUnique({
       where: { id: lessonId },
     });
-
     if (!lesson) {
       return NextResponse.json(
         { error: "Aula não encontrada." },
         { status: 404 }
       );
     }
-    const lessonDuration = lesson.duration; // ex: 60 (minutos)
+    const lessonDuration = lesson.duration;
 
-    // 2. Encontrar a regra de disponibilidade para o dia da semana
-    const dayOfWeek = getDay(selectedDate); // 0 (Dom) a 6 (Sáb)
+    const dayOfWeek = getDay(selectedDate);
 
-    // Assumindo que temos apenas um instrutor por enquanto
-    const availability = await prisma.availability.findFirst({
+    // --- ALTERAÇÃO PRINCIPAL AQUI ---
+    // Em vez de findFirst, usamos findMany para encontrar TODOS os blocos de horário do dia
+    const availabilities = await prisma.availability.findMany({
       where: { dayOfWeek },
     });
 
-    if (!availability) {
-      return NextResponse.json([]); // Se não houver disponibilidade, retorna um array vazio
+    if (!availabilities || availabilities.length === 0) {
+      return NextResponse.json([]);
     }
 
-    // 3. Gerar todos os "slots" de horários possíveis para o dia
-    const { startTime, endTime } = availability;
-    const [startHour, startMinute] = startTime.split(":").map(Number);
-    const [endHour, endMinute] = endTime.split(":").map(Number);
+    let allTimeSlots: string[] = [];
 
-    const startDate = setMinutes(
-      setHours(selectedDate, startHour),
-      startMinute
-    );
-    const endDate = setMinutes(setHours(selectedDate, endHour), endMinute);
+    // Fazemos um loop por cada bloco de disponibilidade (manhã e tarde)
+    for (const availability of availabilities) {
+      const { startTime, endTime } = availability;
+      const [startHour, startMinute] = startTime.split(":").map(Number);
+      const [endHour, endMinute] = endTime.split(":").map(Number);
 
-    const timeSlots = [];
-    let currentTime = startDate;
+      const startDate = setMinutes(
+        setHours(selectedDate, startHour),
+        startMinute
+      );
+      const endDate = setMinutes(setHours(selectedDate, endHour), endMinute);
 
-    while (currentTime < endDate) {
-      // Adicionamos apenas horários que ainda não passaram
-      if (isAfter(currentTime, new Date())) {
-        timeSlots.push(format(currentTime, "HH:mm"));
+      let currentTime = startDate;
+
+      while (currentTime < endDate) {
+        if (isAfter(currentTime, new Date())) {
+          allTimeSlots.push(format(currentTime, "HH:mm"));
+        }
+        currentTime.setMinutes(currentTime.getMinutes() + lessonDuration);
       }
-      // Adiciona a duração da aula ao tempo atual para encontrar o próximo slot
-      currentTime.setMinutes(currentTime.getMinutes() + lessonDuration);
     }
 
-    // 4. Buscar agendamentos existentes para o dia selecionado
     const startOfDay = new Date(selectedDate.setHours(0, 0, 0, 0));
     const endOfDay = new Date(selectedDate.setHours(23, 59, 59, 999));
 
@@ -96,16 +90,17 @@ export async function GET(request: Request) {
       },
     });
 
-    // 5. Filtrar os slots, removendo os que conflitam com agendamentos existentes
-    const availableSlots = timeSlots.filter((slot) => {
+    const availableSlots = allTimeSlots.filter((slot) => {
       const [hour, minute] = slot.split(":").map(Number);
       const slotTime = setMinutes(setHours(selectedDate, hour), minute);
 
-      // Verifica se o slot atual conflita com algum agendamento existente
       return !bookings.some((booking) => {
         return slotTime >= booking.startTime && slotTime < booking.endTime;
       });
     });
+
+    // Ordena os horários antes de os enviar
+    availableSlots.sort();
 
     return NextResponse.json(availableSlots);
   } catch (error) {
