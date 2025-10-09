@@ -75,32 +75,30 @@
 }
 
 @theme inline {
-  /* Color Palette - Rustic Earthy Tones */
-  --color-primary: #2d5016; /* Deep forest green */
-  --color-primary-foreground: #faf8f5;
+  /* Nova Paleta de Cores - Céu e Areia */
+  --color-primary: #34495e; /* Azul-ardósia escuro */
+  --color-primary-foreground: #ffffff;
 
-  --color-secondary: #8b6f47; /* Warm brown */
-  --color-secondary-foreground: #faf8f5;
+  --color-secondary: #c0a080; /* Bege-areia médio */
+  --color-secondary-foreground: #34495e; /* Texto escuro sobre o bege */
 
-  --color-accent: #c85a3e; /* Terracotta */
-  --color-accent-foreground: #faf8f5;
+  --color-accent: #f39c12; /* Âmbar / Dourado para botões e destaques */
+  --color-accent-foreground: #ffffff;
 
-  --color-background: var(--background); /* Warm off-white */
-  --color-foreground: var(--foreground); /* Dark gray for text */
-
+  /* Cores base do site (não precisa de as alterar) */
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
   --color-card: var(--card);
   --color-card-foreground: var(--card-foreground);
-
-  --color-muted: var(--muted); /* Light beige */
+  --color-muted: var(--muted);
   --color-muted-foreground: var(--muted-foreground);
-
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
-
   --color-destructive: var(--destructive);
   --color-destructive-foreground: var(--destructive-foreground);
 
+  /* Variáveis de layout (não precisa de as alterar) */
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
@@ -114,7 +112,7 @@
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-ring: var(--sidebar-ring);
 
-  /* Typography */
+  /* Tipografia (não precisa de as alterar) */
   --font-sans: var(--font-lato);
   --font-serif: var(--font-playfair);
 }

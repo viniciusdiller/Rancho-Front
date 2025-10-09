@@ -116,75 +116,79 @@ export default function ORanchoPage() {
           <h2 className="font-serif text-4xl md:text-5xl font-bold text-primary mb-12 text-center">
             Informações Práticas
           </h2>
-          <div className="grid md:grid-cols-2 gap-8 max-w-4xl mx-auto">
+          <div className="grid lg:grid-cols-2 gap-8 max-w-6xl mx-auto">
+            {/* Coluna da Esquerda: Card Único de Informação */}
             <div className="bg-muted/30 p-8 rounded-lg">
-              <div className="flex items-start gap-4 mb-6">
+              {/* Item 1: Localização */}
+              <div className="flex items-start gap-4 mb-8">
                 <MapPin className="w-6 h-6 text-accent flex-shrink-0 mt-1" />
                 <div>
                   <h3 className="font-serif text-xl font-bold text-primary mb-2">
                     Localização
                   </h3>
                   <p className="text-foreground/70">
-                    Estrada Rural km 15
-                    <br />
-                    São Paulo, SP
-                    <br />
+                    Estrada Rural km 15 <br />
+                    São Paulo, SP <br />
                     CEP: 12345-678
                   </p>
                 </div>
               </div>
-              <div className="flex items-start gap-4">
+
+              {/* Item 2: Horário de Funcionamento */}
+              <div className="flex items-start gap-4 mb-8">
                 <Clock className="w-6 h-6 text-accent flex-shrink-0 mt-1" />
                 <div>
                   <h3 className="font-serif text-xl font-bold text-primary mb-2">
                     Horário de Funcionamento
                   </h3>
                   <p className="text-foreground/70">
-                    Segunda a Sexta: 8h - 18h
-                    <br />
-                    Sábado: 8h - 17h
-                    <br />
-                    Domingo: 9h - 15h
+                    Segunda a Sexta: 7h às 10h, 14h às 17h <br />
+                    Sábado: Fechado <br />
+                    Domingo: Fechado
                   </p>
                 </div>
               </div>
-            </div>
 
-            <div className="bg-muted/30 p-8 rounded-lg">
-              <div className="flex items-start gap-4 mb-6">
+              {/* Item 3: Telefone */}
+              <div className="flex items-start gap-4 mb-8">
                 <Phone className="w-6 h-6 text-accent flex-shrink-0 mt-1" />
                 <div>
                   <h3 className="font-serif text-xl font-bold text-primary mb-2">
                     Telefone
                   </h3>
                   <p className="text-foreground/70">
-                    (22) 99263-4938
-                    <br />
-                    (22) 99263-4938
+                    (22) 99263-4938 <br />
                   </p>
                 </div>
               </div>
+
+              {/* Item 4: E-mail */}
               <div className="flex items-start gap-4">
+                {" "}
+                {/* O último item não precisa de margem em baixo */}
                 <Mail className="w-6 h-6 text-accent flex-shrink-0 mt-1" />
                 <div>
                   <h3 className="font-serif text-xl font-bold text-primary mb-2">
                     E-mail
                   </h3>
                   <p className="text-foreground/70">
-                    contato@ranchoafg.com.br
-                    <br />
+                    contato@ranchoafg.com.br <br />
                     aulas@ranchoafg.com.br
                   </p>
                 </div>
               </div>
             </div>
-            <iframe
-              src="https://www.google.com/maps/embed?pb=!3m2!1spt-BR!2sbr!4v1759975687023!5m2!1spt-BR!2sbr!6m8!1m7!1sXEquBd72IOdp-hSZddvBoA!2m2!1d-22.86731852349392!2d-42.43587695450291!3f304.53638197151696!4f-2.769659376476227!5f0.7820865974627469"
-              className="w-[600px] h-[450px] border-0 rounded-2xl shadow-md"
-              allowFullScreen
-              loading="lazy"
-              referrerPolicy="no-referrer-when-downgrade"
-            ></iframe>
+
+            {/* Coluna da Direita: Mapa */}
+            <div className="w-full min-h-[400px] lg:min-h-full">
+              <iframe
+                src="https://www.google.com/maps/embed?pb=!4v1759984365092!6m8!1m7!1sXEquBd72IOdp-hSZddvBoA!2m2!1d-22.86731852349392!2d-42.43587695450291!3f287.59568550862826!4f4.835682638057861!5f0.7820865974627469"
+                className="w-full h-full border-0 rounded-2xl shadow-md"
+                allowFullScreen
+                loading="lazy"
+                referrerPolicy="no-referrer-when-downgrade"
+              ></iframe>
+            </div>
           </div>
         </div>
       </section>
