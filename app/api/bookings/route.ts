@@ -9,8 +9,8 @@ import { addMinutes, setHours, setMinutes } from "date-fns";
 // Novo schema que espera uma lista (array) de horários
 const bookingSchema = z.object({
   name: z.string().min(3),
-  email: z.string().email(),
-  phone: z.string().optional(),
+  email: z.string().email().optional().or(z.literal("")), // Email torna-se opcional
+  phone: z.string().min(9, { message: "O número de telefone é obrigatório." }), // Telefone torna-se obrigatório
   lessonId: z.string().cuid(),
   slots: z
     .array(
@@ -19,7 +19,7 @@ const bookingSchema = z.object({
         time: z.string().regex(/^\d{2}:\d{2}$/),
       })
     )
-    .min(1), // Espera pelo menos 1 horário na lista
+    .min(1),
 });
 
 export async function POST(request: Request) {
@@ -46,9 +46,9 @@ export async function POST(request: Request) {
 
     // Encontra ou cria o utilizador
     const user = await prisma.user.upsert({
-      where: { email: email },
-      update: { name, phone },
-      create: { email, name, phone },
+      where: { phone: phone },
+      update: { name, email },
+      create: { phone, name, email },
     });
 
     // --- LÓGICA DA TRANSAÇÃO ---

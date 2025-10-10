@@ -72,7 +72,8 @@ export async function GET(request: Request) {
 // --- NOVA FUNÇÃO POST (para o admin adicionar agendamentos) ---
 const postSchema = z.object({
   name: z.string().min(3),
-  email: z.string().email(),
+  email: z.string().email().optional().or(z.literal("")), // Email torna-se opcional
+  phone: z.string().min(9, { message: "O número de telefone é obrigatório." }), // Telefone torna-se obrigatório
   lessonId: z.string().cuid(),
   date: z.string().regex(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/),
   time: z.string().regex(/^\d{2}:\d{2}$/),
@@ -97,7 +98,8 @@ export async function POST(request: Request) {
       );
     }
 
-    const { name, email, lessonId, date, time } = validation.data;
+    // CORRIGIDO: Extraímos 'phone' dos dados validados
+    const { name, email, phone, lessonId, date, time } = validation.data;
     const selectedDate = new Date(date);
 
     const lesson = await prisma.lesson.findUnique({ where: { id: lessonId } });
@@ -113,9 +115,9 @@ export async function POST(request: Request) {
     const endTime = addMinutes(startTime, lesson.duration);
 
     const user = await prisma.user.upsert({
-      where: { email: email },
-      update: { name },
-      create: { email, name },
+      where: { phone: phone },
+      update: { name, email },
+      create: { phone, name, email },
     });
 
     const booking = await prisma.booking.create({

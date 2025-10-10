@@ -30,7 +30,8 @@ export default function LoginPage() {
     setError(null);
 
     try {
-      const result = await signIn("credentials", {
+      // A alteração está na linha seguinte
+      const result = await signIn("admin-credentials", {
         redirect: false, // Importante: não redireciona automaticamente
         email: email,
         password: password,
