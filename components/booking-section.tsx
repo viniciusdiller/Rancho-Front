@@ -1,11 +1,18 @@
+// components/booking-section.tsx
+
 "use client";
 
 import { useState } from "react";
 import { Card } from "@/components/ui/card";
 import { LessonSelection } from "@/components/booking/lesson-selection";
-import { DateSelection } from "@/components/booking/date-selection";
-import { TimeSelection } from "@/components/booking/time-selection";
+import { PackageScheduler } from "@/components/booking/PackageScheduler";
 import { ConfirmationForm } from "@/components/booking/confirmation-form";
+import { isEqual, getWeek } from "date-fns";
+
+export type SelectedSlot = {
+  date: Date;
+  time: string;
+};
 
 export type Lesson = {
   id: string;
@@ -19,30 +26,68 @@ export type Lesson = {
 export function BookingSection() {
   const [currentStep, setCurrentStep] = useState(1);
   const [selectedLesson, setSelectedLesson] = useState<Lesson | null>(null);
-  const [selectedDate, setSelectedDate] = useState<Date | undefined>(undefined);
-  const [selectedTime, setSelectedTime] = useState<string>("");
+  const [selectedSlots, setSelectedSlots] = useState<SelectedSlot[]>([]);
+  const [requiredSlots, setRequiredSlots] = useState(0);
+  const [slotError, setSlotError] = useState<string | null>(null); // NOVO ESTADO PARA O ERRO
 
   const goToNextStep = () => setCurrentStep((prev) => prev + 1);
   const goToPreviousStep = () => setCurrentStep((prev) => prev - 1);
 
   const handleLessonSelect = (lesson: Lesson) => {
     setSelectedLesson(lesson);
-    goToNextStep();
+    if (lesson.title.includes("1x semana")) setRequiredSlots(4);
+    else if (lesson.title.includes("2x semana")) setRequiredSlots(8);
+    else setRequiredSlots(1);
+    setCurrentStep(2);
   };
 
-  const handleDateSelect = (date: Date | undefined) => {
-    setSelectedDate(date);
-  };
+  const handleSlotToggle = (slot: SelectedSlot) => {
+    // Limpa qualquer erro anterior ao tentar uma nova ação
+    setSlotError(null);
 
-  const handleTimeSelect = (time: string) => {
-    setSelectedTime(time);
+    setSelectedSlots((prevSlots) => {
+      const isAlreadySelected = prevSlots.some(
+        (s) => isEqual(s.date, slot.date) && s.time === slot.time
+      );
+
+      if (isAlreadySelected) {
+        return prevSlots.filter(
+          (s) => !(isEqual(s.date, slot.date) && s.time === slot.time)
+        );
+      }
+
+      // Validações de ADIÇÃO
+      if (prevSlots.length >= requiredSlots) {
+        setSlotError(
+          "Você já selecionou o número máximo de aulas para este pacote."
+        );
+        return prevSlots;
+      }
+
+      if (requiredSlots > 1) {
+        const weeklyLimit = requiredSlots === 8 ? 2 : 1;
+        const weekNumberOfNewSlot = getWeek(slot.date, { weekStartsOn: 1 });
+        const slotsInSameWeek = prevSlots.filter(
+          (s) => getWeek(s.date, { weekStartsOn: 1 }) === weekNumberOfNewSlot
+        ).length;
+
+        if (slotsInSameWeek >= weeklyLimit) {
+          setSlotError(
+            `Você só pode selecionar ${weeklyLimit} horário(s) por semana para este pacote.`
+          );
+          return prevSlots;
+        }
+      }
+
+      return [...prevSlots, slot];
+    });
   };
 
   const handleReset = () => {
     setCurrentStep(1);
     setSelectedLesson(null);
-    setSelectedDate(undefined);
-    setSelectedTime("");
+    setSelectedSlots([]);
+    setRequiredSlots(0);
   };
 
   return (
@@ -53,11 +98,13 @@ export function BookingSection() {
             Agende Sua Aula
           </h2>
           <p className="text-lg text-muted-foreground">
-            Siga os passos abaixo para reservar sua experiência
+            {currentStep === 1
+              ? "Primeiro, escolha a sua modalidade de aula."
+              : "Agora, selecione os horários desejados."}
           </p>
         </div>
 
-        {/* Progress Indicator */}
+        {/* O indicador de progresso aqui pode ser ajustado para 3 passos se preferir */}
         <div className="flex justify-center mb-8">
           <div className="flex items-center gap-2 md:gap-4">
             {[1, 2, 3, 4].map((step) => (
@@ -88,31 +135,22 @@ export function BookingSection() {
             <LessonSelection onSelect={handleLessonSelect} />
           )}
 
-          {currentStep === 2 && (
-            <DateSelection
-              selectedDate={selectedDate}
-              onSelect={handleDateSelect}
-              goToNextStep={goToNextStep}
-              goToPreviousStep={goToPreviousStep}
-            />
-          )}
-
-          {currentStep === 3 && selectedLesson && (
-            <TimeSelection
-              selectedDate={selectedDate}
+          {currentStep === 2 && selectedLesson && (
+            <PackageScheduler
               lesson={selectedLesson}
-              selectedTime={selectedTime}
-              onSelect={handleTimeSelect}
+              requiredSlots={requiredSlots}
+              selectedSlots={selectedSlots}
+              onSlotToggle={handleSlotToggle}
               goToNextStep={goToNextStep}
               goToPreviousStep={goToPreviousStep}
+              error={slotError} // Passa o erro para o componente filho
             />
           )}
 
-          {currentStep === 4 && (
+          {currentStep === 3 && (
             <ConfirmationForm
               lesson={selectedLesson}
-              date={selectedDate}
-              time={selectedTime}
+              slots={selectedSlots}
               goToPreviousStep={goToPreviousStep}
               onSuccess={handleReset}
             />

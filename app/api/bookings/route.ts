@@ -1,26 +1,32 @@
 // app/api/bookings/route.ts
 
+// ... (as suas importações existentes, como NextResponse, prisma, z, etc.)
 import { NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
 import { z } from "zod";
 import { addMinutes, setHours, setMinutes } from "date-fns";
 
-// Validação Zod para os dados que chegam do front-end
+// Novo schema que espera uma lista (array) de horários
 const bookingSchema = z.object({
-  name: z.string().min(3, { message: "O nome é obrigatório." }),
-  email: z.string().email({ message: "E-mail inválido." }),
+  name: z.string().min(3),
+  email: z.string().email(),
   phone: z.string().optional(),
   lessonId: z.string().cuid(),
-  date: z.string().regex(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/),
-  time: z.string().regex(/^\d{2}:\d{2}$/),
+  slots: z
+    .array(
+      z.object({
+        date: z.string().datetime(),
+        time: z.string().regex(/^\d{2}:\d{2}$/),
+      })
+    )
+    .min(1), // Espera pelo menos 1 horário na lista
 });
 
 export async function POST(request: Request) {
   try {
     const body = await request.json();
-
-    // 1. Validar os dados recebidos
     const validation = bookingSchema.safeParse(body);
+
     if (!validation.success) {
       return NextResponse.json(
         { error: "Dados inválidos.", details: validation.error.format() },
@@ -28,10 +34,8 @@ export async function POST(request: Request) {
       );
     }
 
-    const { name, email, phone, lessonId, date, time } = validation.data;
-    const selectedDate = new Date(date);
+    const { name, email, phone, lessonId, slots } = validation.data;
 
-    // 2. Encontrar a aula para obter a duração
     const lesson = await prisma.lesson.findUnique({ where: { id: lessonId } });
     if (!lesson) {
       return NextResponse.json(
@@ -40,51 +44,64 @@ export async function POST(request: Request) {
       );
     }
 
-    // 3. Calcular a data/hora de início e fim do agendamento
-    const [hour, minute] = time.split(":").map(Number);
-    const startTime = setMinutes(setHours(selectedDate, hour), minute);
-    const endTime = addMinutes(startTime, lesson.duration);
-
-    // 4. (CRUCIAL) Verificar novamente se o horário ainda está disponível
-    const conflictingBooking = await prisma.booking.findFirst({
-      where: {
-        startTime: {
-          lt: endTime,
-        },
-        endTime: {
-          gt: startTime,
-        },
-      },
-    });
-
-    if (conflictingBooking) {
-      return NextResponse.json(
-        { error: "Este horário já foi agendado. Por favor, escolha outro." },
-        { status: 409 }
-      ); // 409 Conflict
-    }
-
-    // 5. Encontrar ou criar o usuário que está a agendar
+    // Encontra ou cria o utilizador
     const user = await prisma.user.upsert({
       where: { email: email },
       update: { name, phone },
       create: { email, name, phone },
     });
 
-    // 6. Criar o agendamento no banco de dados
-    const booking = await prisma.booking.create({
-      data: {
-        startTime,
-        endTime,
-        userId: user.id,
-        lessonId: lesson.id,
-      },
+    // --- LÓGICA DA TRANSAÇÃO ---
+    // Isto garante que todas as operações dentro do array são executadas com sucesso, ou nenhuma é.
+    const bookings = await prisma.$transaction(async (tx) => {
+      const createdBookings = [];
+
+      // Faz um loop por cada horário que o utilizador selecionou
+      for (const slot of slots) {
+        const selectedDate = new Date(slot.date);
+        const [hour, minute] = slot.time.split(":").map(Number);
+        const startTime = setMinutes(setHours(selectedDate, hour), minute);
+        const endTime = addMinutes(startTime, lesson.duration);
+
+        // Verifica se este horário específico já está ocupado
+        const conflictingBooking = await tx.booking.findFirst({
+          where: {
+            startTime: { lt: endTime },
+            endTime: { gt: startTime },
+          },
+        });
+
+        // Se encontrar um conflito, lança um erro, o que cancela TODA a transação
+        if (conflictingBooking) {
+          throw new Error(
+            `O horário ${
+              slot.time
+            } do dia ${selectedDate.toLocaleDateString()} já está ocupado.`
+          );
+        }
+
+        // Se não houver conflito, cria o agendamento
+        const booking = await tx.booking.create({
+          data: {
+            startTime,
+            endTime,
+            userId: user.id,
+            lessonId: lesson.id,
+          },
+        });
+        createdBookings.push(booking);
+      }
+
+      return createdBookings;
     });
 
-    // 7. Retornar sucesso
-    return NextResponse.json(booking, { status: 201 }); // 201 Created
+    return NextResponse.json(bookings, { status: 201 });
   } catch (error) {
-    console.error("Erro ao criar agendamento:", error);
+    console.error("Erro ao criar agendamento em pacote:", error);
+    // Se o erro for o que criámos (conflito de horário), envia uma mensagem clara
+    if (error instanceof Error && error.message.includes("já está ocupado")) {
+      return NextResponse.json({ error: error.message }, { status: 409 }); // 409 Conflict
+    }
     return NextResponse.json(
       { error: "Não foi possível criar o agendamento." },
       { status: 500 }

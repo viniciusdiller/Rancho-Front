@@ -63,11 +63,11 @@ export default function LoginPage() {
         <form onSubmit={handleSubmit}>
           <CardContent className="space-y-4">
             <div className="space-y-2">
-              <Label htmlFor="email">Email</Label>
+              <Label htmlFor="text">Usuário</Label>
               <Input
                 id="email"
-                type="email"
-                placeholder="Digite seu email de admin"
+                type="text"
+                placeholder="Digite seu usuário de admin"
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}

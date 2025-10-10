@@ -266,7 +266,12 @@ export default function AgendaPage() {
             Olá, {session.user?.name || "Admin"}.
           </p>
         </div>
-        <Button onClick={() => signOut({ callbackUrl: "/" })}>Sair</Button>
+        <Button
+          onClick={() => signOut({ callbackUrl: "/" })}
+          className="hover:cursor-pointer"
+        >
+          Sair
+        </Button>
       </header>
 
       <main className="grid gap-8 md:grid-cols-3">
@@ -291,8 +296,9 @@ export default function AgendaPage() {
               </CardTitle>
               <Dialog open={isModalOpen} onOpenChange={setIsModalOpen}>
                 <DialogTrigger asChild>
-                  <Button size="sm">
-                    <PlusCircle className="mr-2 h-4 w-4" /> Adicionar Horário
+                  <Button size="sm" className="hover:cursor-pointer">
+                    <PlusCircle className="mr-2 h-4 w-4 hover:cursor-pointer" />{" "}
+                    Adicionar Horário
                   </Button>
                 </DialogTrigger>
                 <DialogContent>
@@ -339,6 +345,7 @@ export default function AgendaPage() {
                               variant="ghost"
                               size="icon"
                               onClick={() => handleDelete(booking.id)}
+                              className="hover:cursor-pointer"
                             >
                               <Trash2 className="h-4 w-4 text-destructive" />
                               <span className="sr-only">Remover</span>

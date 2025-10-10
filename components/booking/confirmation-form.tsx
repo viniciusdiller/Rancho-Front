@@ -13,24 +13,22 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import type { Lesson } from "@/components/booking-section";
+import type { Lesson, SelectedSlot } from "@/components/booking-section"; // Importa SelectedSlot
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
 
 // 1. ATUALIZAMOS A INTERFACE DE PROPRIEDADES
 interface ConfirmationFormProps {
   lesson: Lesson | null;
-  date: Date | undefined;
-  time: string;
-  goToPreviousStep: () => void; // Propriedade para voltar
-  onSuccess: () => void; // Propriedade para quando o agendamento é bem-sucedido
+  slots: SelectedSlot[]; // Recebe a lista de horários
+  goToPreviousStep: () => void;
+  onSuccess: () => void;
 }
 
 // 2. ATUALIZAMOS A ASSINATURA DA FUNÇÃO PARA RECEBER AS NOVAS PROPRIEDADES
 export function ConfirmationForm({
   lesson,
-  date,
-  time,
+  slots,
   goToPreviousStep,
   onSuccess,
 }: ConfirmationFormProps) {
@@ -52,16 +50,14 @@ export function ConfirmationForm({
     try {
       const response = await fetch("/api/bookings", {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
+        headers: { "Content-Type": "application/json" },
+        // Envia o corpo do pedido no novo formato esperado pela API
         body: JSON.stringify({
           name: formData.name,
           email: formData.email,
           phone: formData.phone,
           lessonId: lesson?.id,
-          date: date?.toISOString(),
-          time: time,
+          slots: slots, // Envia a lista de horários
         }),
       });
 
@@ -79,31 +75,33 @@ export function ConfirmationForm({
       setIsLoading(false);
     }
   };
+  const totalPrice = lesson ? lesson.price : 0;
 
   return (
     <div>
       <h3 className="text-2xl font-serif font-bold text-center mb-6">
-        Passo 4: Confirme seus Dados
+        Passo 3: Confirme seus Dados
       </h3>
 
-      {/* Booking Summary (sem alterações) */}
+      {/* Resumo do Agendamento Atualizado */}
       <div className="bg-muted/50 p-6 rounded-lg mb-8">
         <h4 className="font-semibold text-lg mb-3">Resumo do Agendamento</h4>
-        <div className="space-y-2 text-sm">
+        <div className="space-y-4 text-sm">
           <p>
-            <span className="font-medium">Aula:</span> {lesson?.title}
+            <span className="font-medium">Pacote:</span> {lesson?.title}
           </p>
-          <p>
-            <span className="font-medium">Data:</span>{" "}
-            {date
-              ? format(date, "dd 'de' MMMM 'de' yyyy", { locale: ptBR })
-              : ""}
-          </p>
-          <p>
-            <span className="font-medium">Horário:</span> {time}
-          </p>
-          <p className="text-xl font-bold text-accent mt-4">
-            Total: R$ {lesson?.price.toFixed(2)}
+          <div>
+            <span className="font-medium">Horários Selecionados:</span>
+            <ul className="list-disc list-inside mt-1">
+              {slots.map((slot, index) => (
+                <li key={index}>
+                  {format(slot.date, "dd/MM/yyyy")} às {slot.time}
+                </li>
+              ))}
+            </ul>
+          </div>
+          <p className="text-xl font-bold text-accent pt-2 border-t mt-4">
+            Total: R$ {totalPrice.toFixed(2)}
           </p>
         </div>
       </div>
