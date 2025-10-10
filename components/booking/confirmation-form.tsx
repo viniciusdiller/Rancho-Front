@@ -17,16 +17,22 @@ import type { Lesson } from "@/components/booking-section";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
 
+// 1. ATUALIZAMOS A INTERFACE DE PROPRIEDADES
 interface ConfirmationFormProps {
   lesson: Lesson | null;
   date: Date | undefined;
   time: string;
+  goToPreviousStep: () => void; // Propriedade para voltar
+  onSuccess: () => void; // Propriedade para quando o agendamento é bem-sucedido
 }
 
+// 2. ATUALIZAMOS A ASSINATURA DA FUNÇÃO PARA RECEBER AS NOVAS PROPRIEDADES
 export function ConfirmationForm({
   lesson,
   date,
   time,
+  goToPreviousStep,
+  onSuccess,
 }: ConfirmationFormProps) {
   const [showSuccess, setShowSuccess] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
@@ -38,7 +44,6 @@ export function ConfirmationForm({
     terms: false,
   });
 
-  // Tornamos a função 'async' para poder usar 'await'
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsLoading(true);
@@ -65,7 +70,6 @@ export function ConfirmationForm({
         throw new Error(errorData.error || "Falha ao confirmar o agendamento.");
       }
 
-      // Se tudo correu bem, mostramos o pop-up de sucesso
       setShowSuccess(true);
     } catch (err) {
       setError(
@@ -82,7 +86,7 @@ export function ConfirmationForm({
         Passo 4: Confirme seus Dados
       </h3>
 
-      {/* Booking Summary */}
+      {/* Booking Summary (sem alterações) */}
       <div className="bg-muted/50 p-6 rounded-lg mb-8">
         <h4 className="font-semibold text-lg mb-3">Resumo do Agendamento</h4>
         <div className="space-y-2 text-sm">
@@ -104,7 +108,7 @@ export function ConfirmationForm({
         </div>
       </div>
 
-      {/* Form */}
+      {/* Form (com alterações nos botões) */}
       <form onSubmit={handleSubmit} className="space-y-6">
         {/* ... (os inputs do formulário continuam iguais) ... */}
         <div className="space-y-2">
@@ -157,22 +161,32 @@ export function ConfirmationForm({
           </Label>
         </div>
 
-        {/* Mostra mensagem de erro, se houver */}
         {error && (
           <p className="text-sm text-center text-destructive">{error}</p>
         )}
 
-        <Button
-          type="submit"
-          size="lg"
-          className="w-full bg-accent hover:bg-accent/90 text-accent-foreground text-lg"
-          disabled={isLoading}
-        >
-          {isLoading ? "A agendar..." : "Confirmar Agendamento"}
-        </Button>
+        {/* 3. ADICIONAMOS A LÓGICA DOS BOTÕES DE NAVEGAÇÃO AQUI */}
+        <div className="flex justify-between mt-8">
+          <Button
+            variant="outline"
+            onClick={goToPreviousStep}
+            type="button"
+            className="hover:bg-accent hover:cursor-pointer hover:scale-110 transition-all duration-300"
+          >
+            Voltar
+          </Button>
+          <Button
+            type="submit"
+            size="lg"
+            className="bg-accent hover:bg-accent/90 text-accent-foreground"
+            disabled={isLoading}
+          >
+            {isLoading ? "A confirmar..." : "Confirmar Agendamento"}
+          </Button>
+        </div>
       </form>
 
-      {/* Success Dialog */}
+      {/* Success Dialog (com pequena alteração no botão 'Fechar') */}
       <AlertDialog open={showSuccess} onOpenChange={setShowSuccess}>
         <AlertDialogContent>
           <AlertDialogHeader>
@@ -180,15 +194,18 @@ export function ConfirmationForm({
               Agendamento realizado com sucesso!
             </AlertDialogTitle>
             <AlertDialogDescription className="text-base">
-              Enviamos um e-mail com os detalhes para você. Nos vemos no Rancho
-              AFG!
+              Sua aula foi agendada. Em breve, entraremos em contato via
+              WhatsApp para confirmar os detalhes.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <Button
-            onClick={() => setShowSuccess(false)}
+            onClick={() => {
+              setShowSuccess(false);
+              onSuccess(); // Chama a função para reiniciar o fluxo
+            }}
             className="bg-accent hover:bg-accent/90"
           >
-            Fechar
+            Fazer Novo Agendamento
           </Button>
         </AlertDialogContent>
       </AlertDialog>

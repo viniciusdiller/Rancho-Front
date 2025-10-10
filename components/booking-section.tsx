@@ -13,6 +13,7 @@ export type Lesson = {
   description: string;
   price: number;
   image: string;
+  duration: number;
 };
 
 export function BookingSection() {
@@ -21,21 +22,27 @@ export function BookingSection() {
   const [selectedDate, setSelectedDate] = useState<Date | undefined>(undefined);
   const [selectedTime, setSelectedTime] = useState<string>("");
 
+  const goToNextStep = () => setCurrentStep((prev) => prev + 1);
+  const goToPreviousStep = () => setCurrentStep((prev) => prev - 1);
+
   const handleLessonSelect = (lesson: Lesson) => {
     setSelectedLesson(lesson);
-    setCurrentStep(2);
+    goToNextStep();
   };
 
   const handleDateSelect = (date: Date | undefined) => {
     setSelectedDate(date);
-    if (date) {
-      setCurrentStep(3);
-    }
   };
 
   const handleTimeSelect = (time: string) => {
     setSelectedTime(time);
-    setCurrentStep(4);
+  };
+
+  const handleReset = () => {
+    setCurrentStep(1);
+    setSelectedLesson(null);
+    setSelectedDate(undefined);
+    setSelectedTime("");
   };
 
   return (
@@ -80,19 +87,34 @@ export function BookingSection() {
           {currentStep === 1 && (
             <LessonSelection onSelect={handleLessonSelect} />
           )}
-          {currentStep === 2 && <DateSelection onSelect={handleDateSelect} />}
+
+          {currentStep === 2 && (
+            <DateSelection
+              selectedDate={selectedDate}
+              onSelect={handleDateSelect}
+              goToNextStep={goToNextStep}
+              goToPreviousStep={goToPreviousStep}
+            />
+          )}
+
           {currentStep === 3 && selectedLesson && (
             <TimeSelection
               selectedDate={selectedDate}
               lesson={selectedLesson}
+              selectedTime={selectedTime}
               onSelect={handleTimeSelect}
+              goToNextStep={goToNextStep}
+              goToPreviousStep={goToPreviousStep}
             />
           )}
+
           {currentStep === 4 && (
             <ConfirmationForm
               lesson={selectedLesson}
               date={selectedDate}
               time={selectedTime}
+              goToPreviousStep={goToPreviousStep}
+              onSuccess={handleReset}
             />
           )}
         </Card>

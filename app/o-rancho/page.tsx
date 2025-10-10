@@ -41,7 +41,7 @@ export default function ORanchoPage() {
               <p className="text-lg leading-relaxed mb-6">
                 O Rancho AFG nasceu do sonho de criar um espaço onde pessoas de
                 todas as idades pudessem se conectar com a natureza através da
-                equitação. Fundado em 2010, nosso rancho se tornou um refúgio
+                equitação. Fundado em 2018, nosso rancho se tornou um refúgio
                 para amantes de cavalos e para aqueles que buscam uma
                 experiência única no campo.
               </p>
@@ -53,9 +53,9 @@ export default function ORanchoPage() {
                 respeitando o bem-estar dos cavalos e a segurança dos alunos.
               </p>
               <p className="text-lg leading-relaxed">
-                Mais do que um rancho, somos uma comunidade que celebra a
-                conexão entre humanos e cavalos, promovendo valores como
-                respeito, paciência e amor pela natureza.
+                Mais do que um rancho, somos uma família que celebra a conexão
+                entre humanos e cavalos, promovendo valores como respeito,
+                paciência e amor pela natureza.
               </p>
             </div>
           </div>
