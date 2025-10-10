@@ -49,9 +49,18 @@ export function LessonSelection({ onSelect }: LessonSelectionProps) {
           Passo 1: Escolha sua Aula
         </h3>
         <div className="grid md:grid-cols-3 gap-6">
-          <Skeleton className="h-72 w-full" />
-          <Skeleton className="h-72 w-full" />
-          <Skeleton className="h-72 w-full" />
+          {/* Skeletons que imitam o layout do card */}
+          {[...Array(3)].map((_, index) => (
+            <Card key={index} className="flex flex-col">
+              <Skeleton className="w-full h-48 rounded-t-lg" />
+              <CardContent className="p-4 flex flex-col gap-3">
+                <Skeleton className="h-6 w-3/4" />
+                <Skeleton className="h-4 w-full" />
+                <Skeleton className="h-4 w-5/6" />
+                <Skeleton className="h-8 w-1/2 mt-2" />
+              </CardContent>
+            </Card>
+          ))}
         </div>
       </div>
     );
