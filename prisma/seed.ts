@@ -12,7 +12,7 @@ async function main() {
   // 1. Criar um instrutor (usuário ADMIN)
   const instructor = await prisma.user.create({
     data: {
-      email: "instrutor@ranchoafg.com",
+      email: process.env.ADMIN_EMAIL,
       name: "Administrador",
       role: "ADMIN",
     },

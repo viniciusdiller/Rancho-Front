@@ -143,7 +143,7 @@ export function BookingSection() {
               onSlotToggle={handleSlotToggle}
               goToNextStep={goToNextStep}
               goToPreviousStep={goToPreviousStep}
-              error={slotError} // Passa o erro para o componente filho
+              error={slotError}
             />
           )}
 

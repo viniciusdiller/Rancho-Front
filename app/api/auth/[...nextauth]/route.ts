@@ -13,14 +13,22 @@ export const authOptions: AuthOptions = {
     CredentialsProvider({
       name: "Credentials",
       credentials: {
-        email: { label: "Email", type: "email" },
+        email: { label: "Email", type: "text" },
         password: { label: "Password", type: "password" },
       },
       async authorize(credentials) {
+        // --- ADICIONE ESTES LOGS PARA DEPURAR ---
+        console.log("--- TENTATIVA DE LOGIN ---");
+        console.log("Recebido do formulário:", credentials);
+        console.log("Esperado do .env (Email):", process.env.ADMIN_EMAIL);
+        console.log("Esperado do .env (Senha):", process.env.ADMIN_PASSWORD);
+        // ------------------------------------
+
         if (
           credentials?.email === process.env.ADMIN_EMAIL &&
           credentials?.password === process.env.ADMIN_PASSWORD
         ) {
+          console.log("SUCESSO: Credenciais correspondem!");
           const user = await prisma.user.findUnique({
             where: { email: process.env.ADMIN_EMAIL },
           });
@@ -30,6 +38,7 @@ export const authOptions: AuthOptions = {
           }
         }
 
+        console.log("FALHA: Credenciais não correspondem.");
         return null;
       },
     }),
