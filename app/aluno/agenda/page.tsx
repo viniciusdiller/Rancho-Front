@@ -98,7 +98,10 @@ export default function AlunoAgendaPage() {
         {/* ... (o seu header continua igual) ... */}
         <Card>
           <CardHeader>
-            <CardTitle>Suas Próximas Aulas</CardTitle>
+            <CardTitle>
+              Olá, {session.user?.name || "Aluno(a)"}! Abaixo estão suas
+              próximas aulas.
+            </CardTitle>
           </CardHeader>
           <CardContent>
             {isLoading ? (

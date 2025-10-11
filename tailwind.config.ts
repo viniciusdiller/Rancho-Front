@@ -51,8 +51,8 @@ const config: Config = {
         sm: "calc(var(--radius) - 4px)",
       },
       fontFamily: {
-        sans: ["var(--font-lato)"],
-        serif: ["var(--font-playfair)"],
+        sans: ["var(--font-sans)"], // Já aponta para a variável correta (agora Montserrat)
+        serif: ["var(--font-serif)"], // Já aponta para a variável correta (agora Lora)
       },
       // --- ADICIONE ESTE BLOCO ---
       keyframes: {

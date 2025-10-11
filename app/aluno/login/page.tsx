@@ -18,6 +18,8 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import { Phone } from "lucide-react";
+import { IMaskInput } from "react-imask"; // 1. Importamos o novo componente
+import { cn } from "@/lib/utils";
 
 export default function AlunoLoginPage() {
   const [phone, setPhone] = useState("");
@@ -30,9 +32,12 @@ export default function AlunoLoginPage() {
     setIsLoading(true);
     setError(null);
 
+    // A lógica para remover a máscara antes de enviar continua a mesma
+    const unmaskedPhone = phone.replace(/\D/g, "");
+
     const result = await signIn("phone-login", {
       redirect: false,
-      phone: phone,
+      phone: unmaskedPhone,
     });
 
     if (result?.error) {
@@ -46,16 +51,8 @@ export default function AlunoLoginPage() {
   };
 
   return (
-    // Contentor principal para centrar o card
     <div className="flex min-h-screen items-center justify-center bg-background p-4">
-      {/* Card com novas animações e estilos */}
-      <Card
-        className="
-          w-full max-w-sm 
-          bg-card shadow-2xl rounded-xl 
-          animate-in fade-in-50 slide-in-from-bottom-10 duration-500
-        "
-      >
+      <Card className="w-full max-w-sm bg-card shadow-2xl rounded-xl animate-in fade-in-50 slide-in-from-bottom-10 duration-500">
         <CardHeader className="text-center">
           <div className="flex justify-center items-center gap-2 mb-2">
             <CardTitle className="text-3xl font-serif text-primary">
@@ -72,14 +69,22 @@ export default function AlunoLoginPage() {
               <Label htmlFor="phone">Telefone</Label>
               <div className="relative flex items-center">
                 <Phone className="absolute left-3 h-5 w-5 text-muted-foreground" />
-                <Input
+
+                {/* 2. Usamos o novo componente IMaskInput */}
+                <IMaskInput
                   id="phone"
-                  type="tel"
+                  mask="(00) 00000-0000" // A sintaxe da máscara é um pouco diferente
+                  value={phone}
+                  unmask={false} // Importante: não remove a máscara ao obter o valor
+                  onAccept={(value) => setPhone(value as string)} // O evento de mudança chama-se onAccept
                   placeholder="(xx) xxxxx-xxxx"
                   required
-                  value={phone}
-                  onChange={(e) => setPhone(e.target.value)}
-                  className="pl-10 focus-visible:ring-primary" // Foco mais visível
+                  className={cn(
+                    "flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-sm transition-colors",
+                    "placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring",
+                    "disabled:cursor-not-allowed disabled:opacity-50",
+                    "pl-10 focus-visible:ring-primary"
+                  )}
                 />
               </div>
             </div>
@@ -90,10 +95,7 @@ export default function AlunoLoginPage() {
             )}
             <Button
               type="submit"
-              className="
-                w-full bg-primary hover:bg-primary/90 
-                transition-transform duration-200 hover:scale-105 hover:cursor-pointer
-              "
+              className="w-full bg-primary hover:bg-primary/90 transition-transform duration-200 hover:scale-105"
               disabled={isLoading}
             >
               {isLoading ? "A entrar..." : "Entrar"}

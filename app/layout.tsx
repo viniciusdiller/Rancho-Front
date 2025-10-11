@@ -1,27 +1,29 @@
+// app/layout.tsx
+
 import type React from "react";
-import { Playfair_Display, Lato } from "next/font/google";
+import { Lora, Montserrat } from "next/font/google"; // 1. Importamos as novas fontes
 import "./globals.css";
 import AuthProvider from "@/components/auth-provider";
-import { Metadata } from "next";
 
-const playfair = Playfair_Display({
+// 2. Configuramos a nova fonte para títulos (serif)
+const lora = Lora({
   subsets: ["latin"],
-  variable: "--font-playfair",
+  variable: "--font-serif", // Atribuímos à variável --font-serif
   display: "swap",
 });
 
-const lato = Lato({
+// 3. Configuramos a nova fonte para o corpo do texto (sans-serif)
+const montserrat = Montserrat({
   subsets: ["latin"],
   weight: ["300", "400", "700"],
-  variable: "--font-lato",
+  variable: "--font-sans", // Atribuímos à variável --font-sans
   display: "swap",
 });
 
-export const metadata: Metadata = {
+export const metadata = {
   title: "Rancho AFG - Aulas de Equitação",
   description:
     "Agende sua experiência no Rancho AFG e descubra a paixão por cavalgar",
-  generator: "v0.app",
   icons: {
     icon: "/favicon.ico",
   },
@@ -32,10 +34,11 @@ export default function RootLayout({
 }: {
   children: React.ReactNode;
 }) {
+  // 4. Aplicamos as novas variáveis de fonte ao HTML
   return (
-    <html lang="pt-BR" className={`${playfair.variable} ${lato.variable}`}>
+    <html lang="pt-BR" className={`${lora.variable} ${montserrat.variable}`}>
       <body>
-        <AuthProvider> {children}</AuthProvider>
+        <AuthProvider>{children}</AuthProvider>
       </body>
     </html>
   );

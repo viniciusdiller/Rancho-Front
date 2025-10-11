@@ -50,13 +50,13 @@ export function Header() {
           <div className="flex gap-3.5">
             <Button
               onClick={scrollToBooking}
-              className="hidden md:flex bg-accent hover:bg-accent/90 text-accent-foreground hover:cursor-pointer hover:scale-110 transition-all duration-300"
+              className="hidden md:flex bg-primary  hover:bg-accent/90 text-accent-foreground hover:cursor-pointer hover:scale-110 transition-all duration-300"
             >
               Agendar Agora
             </Button>
             <Button
               asChild
-              className="hidden md:flex bg-accent hover:bg-accent/90 text-accent-foreground hover:cursor-pointer hover:scale-110 transition-all duration-300"
+              className="hidden md:flex bg-primary hover:bg-accent/90 text-accent-foreground hover:cursor-pointer hover:scale-110 transition-all duration-300"
             >
               <Link href="/aluno/login">
                 <LogIn />
@@ -65,7 +65,7 @@ export function Header() {
             </Button>
             <Button
               asChild
-              className="hidden md:flex bg-accent hover:bg-accent/90 text-accent-foreground hover:cursor-pointer hover:scale-110 transition-all duration-300"
+              className="hidden md:flex bg-primary hover:bg-accent/90 text-accent-foreground hover:cursor-pointer hover:scale-110 transition-all duration-300"
             >
               <Link href="/admin/login">
                 <LogIn />

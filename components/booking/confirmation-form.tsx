@@ -1,5 +1,4 @@
 "use client";
-
 import type React from "react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -13,32 +12,31 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import type { Lesson, SelectedSlot } from "@/components/booking-section"; // Importa SelectedSlot
+import type { Lesson, SelectedSlot } from "@/components/booking-section";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
+import { IMaskInput } from "react-imask"; // 1. Importamos o componente de máscara
+import { cn } from "@/lib/utils"; // Importamos o utilitário de classes
 
-// 1. ATUALIZAMOS A INTERFACE DE PROPRIEDADES
 interface ConfirmationFormProps {
   lesson: Lesson | null;
-  slots: SelectedSlot[]; // Recebe a lista de horários
+  slots: SelectedSlot[];
   goToPreviousStep: () => void;
   onSuccess: () => void;
 }
 
-// 2. ATUALIZAMOS A ASSINATURA DA FUNÇÃO PARA RECEBER AS NOVAS PROPRIEDADES
 export function ConfirmationForm({
   lesson,
   slots,
   goToPreviousStep,
   onSuccess,
 }: ConfirmationFormProps) {
-  const [showSuccess, setShowSuccess] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [formData, setFormData] = useState({
     name: "",
     email: "",
-    phone: "",
+    phone: "", // O estado inicial continua a ser uma string vazia
     terms: false,
   });
 
@@ -47,25 +45,25 @@ export function ConfirmationForm({
     setIsLoading(true);
     setError(null);
 
+    // Removemos a máscara do telefone antes de enviar para a API
+    const unmaskedPhone = formData.phone.replace(/\D/g, "");
+
     try {
       const response = await fetch("/api/bookings", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        // Envia o corpo do pedido no novo formato esperado pela API
         body: JSON.stringify({
           name: formData.name,
           email: formData.email,
-          phone: formData.phone,
+          phone: unmaskedPhone, // Enviamos o número limpo
           lessonId: lesson?.id,
-          slots: slots, // Envia a lista de horários
+          slots: slots,
         }),
       });
-
       if (!response.ok) {
         const errorData = await response.json();
         throw new Error(errorData.error || "Falha ao confirmar o agendamento.");
       }
-
       setShowSuccess(true);
     } catch (err) {
       setError(
@@ -75,6 +73,8 @@ export function ConfirmationForm({
       setIsLoading(false);
     }
   };
+
+  const [showSuccess, setShowSuccess] = useState(false);
   const totalPrice = lesson ? lesson.price : 0;
 
   return (
@@ -108,40 +108,49 @@ export function ConfirmationForm({
 
       {/* Form (com alterações nos botões) */}
       <form onSubmit={handleSubmit} className="space-y-6">
-        {/* ... (os inputs do formulário continuam iguais) ... */}
         <div className="space-y-2">
           <Label htmlFor="name">Nome Completo</Label>
           <Input
             id="name"
             required
             value={formData.name}
-            onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+            onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
+              setFormData({ ...formData, name: e.target.value })
+            }
           />
         </div>
         <div className="space-y-2">
-          <Label htmlFor="email">E-mail</Label>
+          <Label htmlFor="email">E-mail (Opcional)</Label>
           <Input
             id="email"
             type="email"
-            required
             value={formData.email}
-            onChange={(e) =>
+            onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
               setFormData({ ...formData, email: e.target.value })
             }
           />
         </div>
+
+        {/* 2. SUBSTITUÍMOS O INPUT DE TELEFONE */}
         <div className="space-y-2">
           <Label htmlFor="phone">Telefone (WhatsApp)</Label>
-          <Input
+          <IMaskInput
             id="phone"
-            type="tel"
-            required
+            mask="(00) 00000-0000"
             value={formData.phone}
-            onChange={(e) =>
-              setFormData({ ...formData, phone: e.target.value })
+            onAccept={(value) =>
+              setFormData({ ...formData, phone: value as string })
             }
+            placeholder="(00) 00000-0000"
+            required
+            className={cn(
+              "flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-sm transition-colors",
+              "placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring",
+              "disabled:cursor-not-allowed disabled:opacity-50"
+            )}
           />
         </div>
+
         <div className="flex items-start gap-2">
           <Checkbox
             id="terms"
@@ -163,28 +172,25 @@ export function ConfirmationForm({
           <p className="text-sm text-center text-destructive">{error}</p>
         )}
 
-        {/* 3. ADICIONAMOS A LÓGICA DOS BOTÕES DE NAVEGAÇÃO AQUI */}
         <div className="flex justify-between mt-8">
           <Button
             variant="outline"
             onClick={goToPreviousStep}
             type="button"
-            className="hover:bg-accent hover:cursor-pointer hover:scale-110 transition-all duration-300"
+            className="hover:cursor-pointer"
           >
             Voltar
           </Button>
           <Button
             type="submit"
             size="lg"
-            className="bg-accent hover:bg-accent/90 text-accent-foreground"
+            className="bg-accent hover:bg-primary/90 hover:cursor-pointer"
             disabled={isLoading}
           >
             {isLoading ? "A confirmar..." : "Confirmar Agendamento"}
           </Button>
         </div>
       </form>
-
-      {/* Success Dialog (com pequena alteração no botão 'Fechar') */}
       <AlertDialog open={showSuccess} onOpenChange={setShowSuccess}>
         <AlertDialogContent>
           <AlertDialogHeader>
