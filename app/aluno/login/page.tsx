@@ -77,7 +77,7 @@ export default function AlunoLoginPage() {
                   value={phone}
                   unmask={false} // Importante: não remove a máscara ao obter o valor
                   onAccept={(value) => setPhone(value as string)} // O evento de mudança chama-se onAccept
-                  placeholder="(xx) xxxxx-xxxx"
+                  placeholder="(00) 00000-0000"
                   required
                   className={cn(
                     "flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-sm transition-colors",

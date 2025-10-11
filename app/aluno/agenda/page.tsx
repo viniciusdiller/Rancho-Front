@@ -2,16 +2,27 @@
 
 "use client";
 
-import { useState, useEffect, useCallback } from "react"; // Adicionado useCallback
+import { useState, useEffect, useCallback } from "react";
 import { useSession, signOut } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import Link from "next/link";
-import { Trash2 } from "lucide-react"; // Ícone de lixo
+import { Trash2, CalendarX, LogOut, Loader2, ArrowLeft } from "lucide-react"; // Novos ícones
+import { useToast } from "@/components/ui/use-toast"; // 1. Importar o useToast
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog"; // 2. Importar o AlertDialog
 
 type Booking = {
   id: string;
@@ -22,11 +33,16 @@ type Booking = {
 };
 
 export default function AlunoAgendaPage() {
+  const { toast } = useToast(); // 3. Iniciar o hook
   const { data: session, status } = useSession();
   const router = useRouter();
   const [bookings, setBookings] = useState<Booking[]>([]);
   const [isLoading, setIsLoading] = useState(true);
-  const [isCanceling, setIsCanceling] = useState<string | null>(null); // Estado para saber qual aula está a ser cancelada
+  const [isCanceling, setIsCanceling] = useState<string | null>(null);
+
+  // Estados para o diálogo de confirmação
+  const [cancelAlertIsOpen, setCancelAlertIsOpen] = useState(false);
+  const [bookingToCancel, setBookingToCancel] = useState<string | null>(null);
 
   const fetchBookings = useCallback(async () => {
     setIsLoading(true);
@@ -34,9 +50,15 @@ export default function AlunoAgendaPage() {
     if (response.ok) {
       const data = await response.json();
       setBookings(data);
+    } else {
+      toast({
+        variant: "destructive",
+        title: "Erro",
+        description: "Não foi possível carregar os seus agendamentos.",
+      });
     }
     setIsLoading(false);
-  }, []);
+  }, [toast]);
 
   useEffect(() => {
     if (status === "unauthenticated") {
@@ -47,15 +69,14 @@ export default function AlunoAgendaPage() {
     }
   }, [status, router, fetchBookings]);
 
-  // --- NOVA FUNÇÃO PARA CANCELAR ---
-  const handleCancelBooking = async (bookingId: string) => {
-    if (!confirm("Tem a certeza que deseja cancelar esta aula?")) {
-      return;
-    }
-    setIsCanceling(bookingId); // Ativa o estado de loading para este botão específico
+  // 4. ATUALIZAR A FUNÇÃO DE CANCELAMENTO
+  const handleCancelBooking = async () => {
+    if (!bookingToCancel) return;
+
+    setIsCanceling(bookingToCancel);
     try {
       const response = await fetch(
-        `/api/aluno/bookings?bookingId=${bookingId}`,
+        `/api/aluno/bookings?bookingId=${bookingToCancel}`,
         {
           method: "DELETE",
         }
@@ -63,90 +84,118 @@ export default function AlunoAgendaPage() {
       if (!response.ok) {
         throw new Error("Não foi possível cancelar a aula.");
       }
-      // Se o cancelamento for bem-sucedido, atualiza a lista de aulas
-      await fetchBookings();
+      toast({ title: "Sucesso", description: "A sua aula foi cancelada." });
+      await fetchBookings(); // Atualiza a lista
     } catch (error) {
-      console.error(error);
-      alert((error as Error).message);
+      toast({
+        variant: "destructive",
+        title: "Erro",
+        description: (error as Error).message,
+      });
     } finally {
-      setIsCanceling(null); // Desativa o estado de loading
+      setIsCanceling(null);
+      setCancelAlertIsOpen(false);
+      setBookingToCancel(null);
     }
   };
 
-  if (status === "loading" || !session) {
+  // Função para abrir o diálogo de confirmação
+  const openCancelConfirmation = (bookingId: string) => {
+    setBookingToCancel(bookingId);
+    setCancelAlertIsOpen(true);
+  };
+
+  if (status === "loading" || isLoading) {
+    // Skeleton mais detalhado
     return (
-      <div className="container mx-auto p-8">
-        <h1 className="text-3xl font-bold font-serif text-primary mb-6">
-          Meus Agendamentos
-        </h1>
-        <Card>
-          <CardHeader>
-            <CardTitle>Próximas Aulas</CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <Skeleton className="h-12 w-full" />
-            <Skeleton className="h-12 w-full" />
-          </CardContent>
-        </Card>
+      <div className="min-h-screen bg-muted/30">
+        <div className="container mx-auto p-4 sm:p-8 max-w-4xl">
+          <header className="mb-8 flex items-center justify-between">
+            <div className="space-y-2">
+              <Skeleton className="h-9 w-64" />
+              <Skeleton className="h-5 w-48" />
+            </div>
+            <Skeleton className="h-10 w-20" />
+          </header>
+          <Card className="shadow-md">
+            <CardHeader>
+              <CardTitle>Suas Próximas Aulas</CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <Skeleton className="h-16 w-full" />
+              <Skeleton className="h-16 w-full" />
+              <Skeleton className="h-16 w-full" />
+            </CardContent>
+          </Card>
+        </div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-muted/50">
-      <div className="container mx-auto p-4 sm:p-8">
-        {/* ... (o seu header continua igual) ... */}
-        <Card>
+    <div className="min-h-screen bg-muted/30">
+      <div className="container mx-auto p-4 sm:p-8 max-w-4xl">
+        <header className="mb-8 flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <h1 className="text-3xl font-bold font-serif text-primary">
+              Meus Agendamentos
+            </h1>
+            <p className="text-muted-foreground">
+              Olá, {session?.user?.name || "Aluno(a)"}.
+            </p>
+          </div>
+          <div className="flex gap-2">
+            <Button onClick={() => signOut({ callbackUrl: "/" })}>
+              <LogOut className="h-4 w-4 mr-2" />
+              Sair
+            </Button>
+          </div>
+        </header>
+
+        <Card className="shadow-md animate-in fade-in-50">
           <CardHeader>
-            <CardTitle>
-              Olá, {session.user?.name || "Aluno(a)"}! Abaixo estão suas
-              próximas aulas.
-            </CardTitle>
+            <CardTitle>Suas Próximas Aulas</CardTitle>
           </CardHeader>
           <CardContent>
-            {isLoading ? (
-              <div className="space-y-4">
-                <Skeleton className="h-12 w-full" />
-                <Skeleton className="h-12 w-full" />
-              </div>
-            ) : bookings.length > 0 ? (
-              <ul className="space-y-4">
+            {bookings.length > 0 ? (
+              <ul className="divide-y">
                 {bookings.map((booking) => (
                   <li
                     key={booking.id}
-                    className="border p-4 rounded-md flex justify-between items-center gap-4"
+                    className="py-4 flex justify-between items-center gap-4"
                   >
                     <div>
-                      <p className="font-bold">{booking.lesson.title}</p>
-                      <p className="text-sm text-muted-foreground">
+                      <p className="font-bold text-lg text-primary">
+                        {booking.lesson.title}
+                      </p>
+                      <p className="text-sm text-muted-foreground capitalize">
                         {format(
                           new Date(booking.startTime),
-                          "eeee, dd 'de' MMMM 'às' HH:mm",
+                          "eeee, dd 'de' MMMM 'de' yyyy 'às' HH:mm",
                           { locale: ptBR }
                         )}
                       </p>
                     </div>
-                    {/* --- BOTÃO DE CANCELAR ADICIONADO AQUI --- */}
                     <Button
                       variant="ghost"
                       size="icon"
-                      onClick={() => handleCancelBooking(booking.id)}
+                      onClick={() => openCancelConfirmation(booking.id)}
                       disabled={isCanceling === booking.id}
-                      className="hover:cursor-pointer" // Desativa o botão enquanto cancela
+                      aria-label="Cancelar Aula"
                     >
                       {isCanceling === booking.id ? (
-                        <span className="animate-spin">...</span> // Um spinner simples
+                        <Loader2 className="h-4 w-4 animate-spin" />
                       ) : (
                         <Trash2 className="h-4 w-4 text-destructive" />
                       )}
-                      <span className="sr-only">Cancelar Aula</span>
                     </Button>
                   </li>
                 ))}
               </ul>
             ) : (
-              <div className="text-center py-8">
-                <p className="text-muted-foreground mb-4">
+              <div className="text-center py-12 flex flex-col items-center gap-4">
+                <CalendarX className="h-12 w-12 text-muted-foreground/50" />
+                <p className="text-muted-foreground">
                   Você ainda não tem aulas futuras agendadas.
                 </p>
                 <Button asChild>
@@ -157,6 +206,31 @@ export default function AlunoAgendaPage() {
           </CardContent>
         </Card>
       </div>
+
+      {/* DIÁLOGO DE CONFIRMAÇÃO PARA CANCELAR */}
+      <AlertDialog open={cancelAlertIsOpen} onOpenChange={setCancelAlertIsOpen}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Tem a certeza?</AlertDialogTitle>
+            <AlertDialogDescription>
+              Esta ação não pode ser desfeita. A sua vaga nesta aula será
+              libertada.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Manter Aula</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={handleCancelBooking}
+              className={buttonVariants({ variant: "destructive" })}
+            >
+              {isCanceling ? (
+                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+              ) : null}
+              Confirmar Cancelamento
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }

@@ -4,6 +4,7 @@ import type React from "react";
 import { Lora, Montserrat } from "next/font/google"; // 1. Importamos as novas fontes
 import "./globals.css";
 import AuthProvider from "@/components/auth-provider";
+import { Toaster } from "@/components/ui/toaster";
 
 // 2. Configuramos a nova fonte para títulos (serif)
 const lora = Lora({
@@ -34,11 +35,13 @@ export default function RootLayout({
 }: {
   children: React.ReactNode;
 }) {
-  // 4. Aplicamos as novas variáveis de fonte ao HTML
   return (
     <html lang="pt-BR" className={`${lora.variable} ${montserrat.variable}`}>
       <body>
-        <AuthProvider>{children}</AuthProvider>
+        <AuthProvider>
+          {children}
+          <Toaster />
+        </AuthProvider>
       </body>
     </html>
   );
