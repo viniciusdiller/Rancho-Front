@@ -201,7 +201,7 @@ export function ConfirmationForm({
               setShowSuccess(false);
               onSuccess(); // Chama a função para reiniciar o fluxo
             }}
-            className="bg-accent hover:bg-accent/90"
+            className="bg-accent hover:bg-accent/90 hover:cursor-pointer"
           >
             Fazer Novo Agendamento
           </Button>

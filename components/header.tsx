@@ -58,6 +58,15 @@ export function Header() {
               asChild
               className="hidden md:flex bg-accent hover:bg-accent/90 text-accent-foreground hover:cursor-pointer hover:scale-110 transition-all duration-300"
             >
+              <Link href="/aluno/login">
+                <LogIn />
+                Sou Aluno
+              </Link>
+            </Button>
+            <Button
+              asChild
+              className="hidden md:flex bg-accent hover:bg-accent/90 text-accent-foreground hover:cursor-pointer hover:scale-110 transition-all duration-300"
+            >
               <Link href="/admin/login">
                 <LogIn />
                 Sou Professor
@@ -91,6 +100,13 @@ export function Header() {
               onClick={() => setMobileMenuOpen(false)}
             >
               O Rancho
+            </Link>
+            <Link
+              href="/aluno/login"
+              className="text-foreground hover:text-primary transition-colors py-2"
+              onClick={() => setMobileMenuOpen(false)}
+            >
+              Sou Aluno
             </Link>
             <Link
               href="/admin/login"

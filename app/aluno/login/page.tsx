@@ -17,6 +17,7 @@ import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
+import { Phone } from "lucide-react";
 
 export default function AlunoLoginPage() {
   const [phone, setPhone] = useState("");
@@ -45,33 +46,56 @@ export default function AlunoLoginPage() {
   };
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-muted/30">
-      <Card className="w-full max-w-sm">
+    // Contentor principal para centrar o card
+    <div className="flex min-h-screen items-center justify-center bg-background p-4">
+      {/* Card com novas animações e estilos */}
+      <Card
+        className="
+          w-full max-w-sm 
+          bg-card shadow-2xl rounded-xl 
+          animate-in fade-in-50 slide-in-from-bottom-10 duration-500
+        "
+      >
         <CardHeader className="text-center">
-          <CardTitle className="text-2xl font-serif">Área do Aluno</CardTitle>
+          <div className="flex justify-center items-center gap-2 mb-2">
+            <CardTitle className="text-3xl font-serif text-primary">
+              Rancho AFG
+            </CardTitle>
+          </div>
           <CardDescription>
-            Insira o seu número de telefone para ver os seus agendamentos.
+            Insira o seu telefone para ver os seus agendamentos.
           </CardDescription>
         </CardHeader>
         <form onSubmit={handleSubmit}>
           <CardContent className="space-y-4">
             <div className="space-y-2">
               <Label htmlFor="phone">Telefone</Label>
-              <Input
-                id="phone"
-                type="tel"
-                placeholder="(xx) xxxxx-xxxx"
-                required
-                value={phone}
-                onChange={(e) => setPhone(e.target.value)}
-              />
+              <div className="relative flex items-center">
+                <Phone className="absolute left-3 h-5 w-5 text-muted-foreground" />
+                <Input
+                  id="phone"
+                  type="tel"
+                  placeholder="(xx) xxxxx-xxxx"
+                  required
+                  value={phone}
+                  onChange={(e) => setPhone(e.target.value)}
+                  className="pl-10 focus-visible:ring-primary" // Foco mais visível
+                />
+              </div>
             </div>
           </CardContent>
-          <CardFooter className="flex flex-col gap-4">
+          <CardFooter className="flex flex-col gap-4 pt-6">
             {error && (
               <p className="text-sm text-center text-destructive">{error}</p>
             )}
-            <Button type="submit" className="w-full" disabled={isLoading}>
+            <Button
+              type="submit"
+              className="
+                w-full bg-primary hover:bg-primary/90 
+                transition-transform duration-200 hover:scale-105 hover:cursor-pointer
+              "
+              disabled={isLoading}
+            >
               {isLoading ? "A entrar..." : "Entrar"}
             </Button>
             <Button variant="link" asChild>

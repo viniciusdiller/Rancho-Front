@@ -16,10 +16,12 @@ import {
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
+import { User, Lock, ShieldCheck } from "lucide-react";
+import Link from "next/link";
 
 export default function LoginPage() {
-  const [email, setEmail] = useState(""); // Pré-preenchido para facilitar o teste
-  const [password, setPassword] = useState(""); // Pré-preenchido para facilitar o teste
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const router = useRouter();
@@ -30,9 +32,8 @@ export default function LoginPage() {
     setError(null);
 
     try {
-      // A alteração está na linha seguinte
       const result = await signIn("admin-credentials", {
-        redirect: false, // Importante: não redireciona automaticamente
+        redirect: false,
         email: email,
         password: password,
       });
@@ -40,7 +41,6 @@ export default function LoginPage() {
       if (result?.error) {
         setError("Credenciais inválidas. Tente novamente.");
       } else {
-        // Se o login for bem-sucedido, redireciona para o painel
         router.push("/admin/agenda");
       }
     } catch (err) {
@@ -51,12 +51,21 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-muted/30">
-      <Card className="w-full max-w-sm">
+    <div className="flex min-h-screen items-center justify-center bg-background p-4">
+      <Card
+        className="
+          w-full max-w-sm 
+          bg-card shadow-2xl rounded-xl 
+          animate-in fade-in-50 slide-in-from-bottom-10 duration-500
+        "
+      >
         <CardHeader className="text-center">
-          <CardTitle className="text-2xl font-serif">
-            Painel de Administração
-          </CardTitle>
+          <div className="flex justify-center items-center gap-2 mb-2">
+            <ShieldCheck className="w-8 h-8 text-primary" />
+            <CardTitle className="text-3xl font-serif text-primary">
+              Administração
+            </CardTitle>
+          </div>
           <CardDescription>
             Faça login para aceder à sua agenda.
           </CardDescription>
@@ -64,33 +73,52 @@ export default function LoginPage() {
         <form onSubmit={handleSubmit}>
           <CardContent className="space-y-4">
             <div className="space-y-2">
-              <Label htmlFor="text">Usuário</Label>
-              <Input
-                id="email"
-                type="text"
-                placeholder="Digite seu usuário de admin"
-                required
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-              />
+              <Label htmlFor="email">Utilizador</Label>
+              <div className="relative flex items-center">
+                <User className="absolute left-3 h-5 w-5 text-muted-foreground" />
+                <Input
+                  id="email"
+                  type="text"
+                  placeholder="Digite o seu utilizador de admin"
+                  required
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  className="pl-10 "
+                />
+              </div>
             </div>
             <div className="space-y-2">
               <Label htmlFor="password">Senha</Label>
-              <Input
-                id="password"
-                type="password"
-                required
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-              />
+              <div className="relative flex items-center">
+                <Lock className="absolute left-3 h-5 w-5 text-muted-foreground" />
+                <Input
+                  id="password"
+                  type="password"
+                  placeholder="********"
+                  required
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  className="pl-10 "
+                />
+              </div>
             </div>
           </CardContent>
-          <CardFooter className="flex flex-col gap-4">
+          <CardFooter className="flex flex-col gap-4 pt-6">
             {error && (
               <p className="text-sm text-center text-destructive">{error}</p>
             )}
-            <Button type="submit" className="w-full mt-5" disabled={isLoading}>
+            <Button
+              type="submit"
+              className="
+                w-full bg-primary hover:bg-primary/90 
+                transition-transform duration-200 hover:scale-105
+              "
+              disabled={isLoading}
+            >
               {isLoading ? "A entrar..." : "Entrar"}
+            </Button>
+            <Button variant="link" asChild>
+              <Link href="/">Voltar à página inicial</Link>
             </Button>
           </CardFooter>
         </form>

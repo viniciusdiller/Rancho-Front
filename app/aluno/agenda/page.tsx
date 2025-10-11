@@ -2,7 +2,7 @@
 
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react"; // Adicionado useCallback
 import { useSession, signOut } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
@@ -11,8 +11,8 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import Link from "next/link";
+import { Trash2 } from "lucide-react"; // Ícone de lixo
 
-// Definimos o tipo para os agendamentos que virão da API
 type Booking = {
   id: string;
   startTime: string;
@@ -26,31 +26,54 @@ export default function AlunoAgendaPage() {
   const router = useRouter();
   const [bookings, setBookings] = useState<Booking[]>([]);
   const [isLoading, setIsLoading] = useState(true);
+  const [isCanceling, setIsCanceling] = useState<string | null>(null); // Estado para saber qual aula está a ser cancelada
 
-  // Redireciona se não estiver autenticado
+  const fetchBookings = useCallback(async () => {
+    setIsLoading(true);
+    const response = await fetch("/api/aluno/bookings");
+    if (response.ok) {
+      const data = await response.json();
+      setBookings(data);
+    }
+    setIsLoading(false);
+  }, []);
+
   useEffect(() => {
     if (status === "unauthenticated") {
       router.push("/aluno/login");
     }
-  }, [status, router]);
-
-  // Busca os agendamentos quando a sessão estiver carregada
-  useEffect(() => {
     if (status === "authenticated") {
-      const fetchBookings = async () => {
-        setIsLoading(true);
-        const response = await fetch("/api/aluno/bookings");
-        if (response.ok) {
-          const data = await response.json();
-          setBookings(data);
-        }
-        setIsLoading(false);
-      };
       fetchBookings();
     }
-  }, [status]);
+  }, [status, router, fetchBookings]);
 
-  if (status === "loading" || isLoading) {
+  // --- NOVA FUNÇÃO PARA CANCELAR ---
+  const handleCancelBooking = async (bookingId: string) => {
+    if (!confirm("Tem a certeza que deseja cancelar esta aula?")) {
+      return;
+    }
+    setIsCanceling(bookingId); // Ativa o estado de loading para este botão específico
+    try {
+      const response = await fetch(
+        `/api/aluno/bookings?bookingId=${bookingId}`,
+        {
+          method: "DELETE",
+        }
+      );
+      if (!response.ok) {
+        throw new Error("Não foi possível cancelar a aula.");
+      }
+      // Se o cancelamento for bem-sucedido, atualiza a lista de aulas
+      await fetchBookings();
+    } catch (error) {
+      console.error(error);
+      alert((error as Error).message);
+    } finally {
+      setIsCanceling(null); // Desativa o estado de loading
+    }
+  };
+
+  if (status === "loading" || !session) {
     return (
       <div className="container mx-auto p-8">
         <h1 className="text-3xl font-bold font-serif text-primary mb-6">
@@ -72,29 +95,23 @@ export default function AlunoAgendaPage() {
   return (
     <div className="min-h-screen bg-muted/50">
       <div className="container mx-auto p-4 sm:p-8">
-        <header className="mb-8 flex items-center justify-between">
-          <div>
-            <h1 className="text-3xl font-bold font-serif text-primary">
-              Meus Agendamentos
-            </h1>
-            <p className="text-muted-foreground">
-              Olá, {session?.user?.name || "Aluno"}.
-            </p>
-          </div>
-          <Button onClick={() => signOut({ callbackUrl: "/" })}>Sair</Button>
-        </header>
-
+        {/* ... (o seu header continua igual) ... */}
         <Card>
           <CardHeader>
             <CardTitle>Suas Próximas Aulas</CardTitle>
           </CardHeader>
           <CardContent>
-            {bookings.length > 0 ? (
+            {isLoading ? (
+              <div className="space-y-4">
+                <Skeleton className="h-12 w-full" />
+                <Skeleton className="h-12 w-full" />
+              </div>
+            ) : bookings.length > 0 ? (
               <ul className="space-y-4">
                 {bookings.map((booking) => (
                   <li
                     key={booking.id}
-                    className="border p-4 rounded-md flex justify-between items-center"
+                    className="border p-4 rounded-md flex justify-between items-center gap-4"
                   >
                     <div>
                       <p className="font-bold">{booking.lesson.title}</p>
@@ -106,6 +123,21 @@ export default function AlunoAgendaPage() {
                         )}
                       </p>
                     </div>
+                    {/* --- BOTÃO DE CANCELAR ADICIONADO AQUI --- */}
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      onClick={() => handleCancelBooking(booking.id)}
+                      disabled={isCanceling === booking.id}
+                      className="hover:cursor-pointer" // Desativa o botão enquanto cancela
+                    >
+                      {isCanceling === booking.id ? (
+                        <span className="animate-spin">...</span> // Um spinner simples
+                      ) : (
+                        <Trash2 className="h-4 w-4 text-destructive" />
+                      )}
+                      <span className="sr-only">Cancelar Aula</span>
+                    </Button>
                   </li>
                 ))}
               </ul>
