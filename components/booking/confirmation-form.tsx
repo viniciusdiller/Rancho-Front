@@ -17,6 +17,7 @@ import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import { IMaskInput } from "react-imask"; // 1. Importamos o componente de máscara
 import { cn } from "@/lib/utils"; // Importamos o utilitário de classes
+import { toast, useToast } from "@/components/ui/use-toast";
 
 interface ConfirmationFormProps {
   lesson: Lesson | null;
@@ -64,18 +65,48 @@ export function ConfirmationForm({
         const errorData = await response.json();
         throw new Error(errorData.error || "Falha ao confirmar o agendamento.");
       }
-      setShowSuccess(true);
+      const formattedSlots = slots
+        .map((slot) => `- ${format(slot.date, "dd/MM/yyyy")} às ${slot.time}`)
+        .join("\n");
+
+      // 2. Construir a mensagem
+      const message =
+        `Olá! Gostaria de confirmar meu agendamento no Rancho AFG.\n\n` +
+        `*Nome:* ${formData.name}\n` +
+        `*Pacote:* ${lesson?.title}\n` +
+        `*Valor:* R$ ${lesson?.price.toFixed(2)}\n\n` +
+        `*Horários Selecionados:*\n${formattedSlots}`;
+
+      // 3. Codificar a mensagem para URL
+      const encodedMessage = encodeURIComponent(message);
+
+      // 4. Construir o URL do WhatsApp e redirecionar
+      const whatsappUrl = `https://wa.me/5522992634938?text=${encodedMessage}`;
+
+      // Abre o WhatsApp numa nova aba
+      window.open(whatsappUrl, "_blank");
+
+      // Mostra uma mensagem de sucesso no site e reinicia o formulário
+      toast({
+        title: "Quase lá!",
+        description:
+          "Confirme a mensagem no WhatsApp para finalizar seu agendamento.",
+      });
+      onSuccess(); // Reinicia o fluxo de agendamento
     } catch (err) {
-      setError(
-        err instanceof Error ? err.message : "Ocorreu um erro desconhecido."
-      );
+      toast({
+        variant: "destructive",
+        title: "Erro",
+        description:
+          err instanceof Error ? err.message : "Ocorreu um erro desconhecido.",
+      });
     } finally {
       setIsLoading(false);
     }
   };
 
-  const [showSuccess, setShowSuccess] = useState(false);
-  const totalPrice = lesson ? lesson.price : 0;
+  // Calculate total price based on lesson price and number of slots
+  const totalPrice = lesson ? lesson.price * slots.length : 0;
 
   return (
     <div>
@@ -191,28 +222,6 @@ export function ConfirmationForm({
           </Button>
         </div>
       </form>
-      <AlertDialog open={showSuccess} onOpenChange={setShowSuccess}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle className="text-2xl font-serif text-primary">
-              Agendamento realizado com sucesso!
-            </AlertDialogTitle>
-            <AlertDialogDescription className="text-base">
-              Sua aula foi agendada. Em breve, entraremos em contato via
-              WhatsApp para confirmar os detalhes.
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <Button
-            onClick={() => {
-              setShowSuccess(false);
-              onSuccess(); // Chama a função para reiniciar o fluxo
-            }}
-            className="bg-accent hover:bg-accent/90 hover:cursor-pointer"
-          >
-            Fazer Novo Agendamento
-          </Button>
-        </AlertDialogContent>
-      </AlertDialog>
     </div>
   );
 }
