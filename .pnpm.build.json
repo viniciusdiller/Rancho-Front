@@ -1,0 +1,3 @@
+{
+  "allow": ["@prisma/client", "prisma"]
+}
