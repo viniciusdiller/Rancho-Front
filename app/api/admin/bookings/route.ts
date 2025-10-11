@@ -98,10 +98,13 @@ export async function POST(request: Request) {
       );
     }
 
-    // CORRIGIDO: Extraímos 'phone' dos dados validados
     const { name, email, phone, lessonId, date, time } = validation.data;
-    const selectedDate = new Date(date);
 
+    // --- CORREÇÃO AQUI ---
+    // Se o email for uma string vazia, converte para null.
+    const finalEmail = email === "" ? null : email;
+
+    const selectedDate = new Date(date);
     const lesson = await prisma.lesson.findUnique({ where: { id: lessonId } });
     if (!lesson) {
       return NextResponse.json(
@@ -116,8 +119,8 @@ export async function POST(request: Request) {
 
     const user = await prisma.user.upsert({
       where: { phone: phone },
-      update: { name, email },
-      create: { phone, name, email },
+      update: { name, email: finalEmail },
+      create: { phone, name, email: finalEmail },
     });
 
     const booking = await prisma.booking.create({

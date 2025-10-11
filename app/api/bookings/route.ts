@@ -6,11 +6,10 @@ import prisma from "@/lib/prisma";
 import { z } from "zod";
 import { addMinutes, setHours, setMinutes } from "date-fns";
 
-// Novo schema que espera uma lista (array) de horários
 const bookingSchema = z.object({
   name: z.string().min(3),
-  email: z.string().email().optional().or(z.literal("")), // Email torna-se opcional
-  phone: z.string().min(9, { message: "O número de telefone é obrigatório." }), // Telefone torna-se obrigatório
+  email: z.string().email().optional().or(z.literal("")),
+  phone: z.string().min(9, { message: "O número de telefone é obrigatório." }),
   lessonId: z.string().cuid(),
   slots: z
     .array(
@@ -36,6 +35,8 @@ export async function POST(request: Request) {
 
     const { name, email, phone, lessonId, slots } = validation.data;
 
+    const finalEmail = email === "" ? null : email;
+
     const lesson = await prisma.lesson.findUnique({ where: { id: lessonId } });
     if (!lesson) {
       return NextResponse.json(
@@ -44,26 +45,21 @@ export async function POST(request: Request) {
       );
     }
 
-    // Encontra ou cria o utilizador
     const user = await prisma.user.upsert({
       where: { phone: phone },
-      update: { name, email },
-      create: { phone, name, email },
+      update: { name, email: finalEmail },
+      create: { phone, name, email: finalEmail },
     });
 
-    // --- LÓGICA DA TRANSAÇÃO ---
-    // Isto garante que todas as operações dentro do array são executadas com sucesso, ou nenhuma é.
     const bookings = await prisma.$transaction(async (tx) => {
       const createdBookings = [];
 
-      // Faz um loop por cada horário que o utilizador selecionou
       for (const slot of slots) {
         const selectedDate = new Date(slot.date);
         const [hour, minute] = slot.time.split(":").map(Number);
         const startTime = setMinutes(setHours(selectedDate, hour), minute);
         const endTime = addMinutes(startTime, lesson.duration);
 
-        // Verifica se este horário específico já está ocupado
         const conflictingBooking = await tx.booking.findFirst({
           where: {
             startTime: { lt: endTime },
@@ -71,7 +67,6 @@ export async function POST(request: Request) {
           },
         });
 
-        // Se encontrar um conflito, lança um erro, o que cancela TODA a transação
         if (conflictingBooking) {
           throw new Error(
             `O horário ${
