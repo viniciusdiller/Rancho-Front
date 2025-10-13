@@ -359,7 +359,7 @@ export default function AgendaPage() {
       <main className="container mx-auto grid gap-8 md:grid-cols-3 p-4 sm:p-8">
         <div className="md:col-span-1">
           <Card className="shadow-sm">
-            <CardContent className="p-2">
+            <CardContent className="p-0">
               <Calendar
                 mode="single"
                 selected={selectedDate}
